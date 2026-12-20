@@ -22,7 +22,7 @@ Windows runs in Docker and connects by RDP. Ubuntu runs XFCE and connects by RDP
 | Runs on | Linux runner, in Docker | GitHub `ubuntu-24.04` runner | macOS runner, Apple hardware |
 | Connect with | RDP | RDP over Tailscale | SSH, Screen Sharing |
 | Default user | `kaito` | `runner` | `runner` |
-| Guide | [Windows guide](docs/WINDOWS11-DOCKUR.md) | [Ubuntu desktop guide](docs/UBUNTU.md) | [macOS guide](docs/MACOS.md) |
+| Guide | [Windows guide](docs/WINDOWS.MD) | [Ubuntu desktop guide](docs/UBUNTU.md) | [macOS guide](docs/MACOS.md) |
 
 ## Quick start (Ubuntu desktop)
 
@@ -64,13 +64,13 @@ in the tailnet ACL. `bore` and `ngrok` are public — use a strong password.
 
 ## Windows options
 
-- `win11_version` — `11`, `11e`, `2022`, or `2025` (default `11`)
+- `win11_version` — Windows 11 Pro (default), Windows 11 Enterprise, Windows 2022, or Windows 2025
 - `dockur_ram`, `dockur_cores`, `dockur_disk` — defaults `8G`, `4`, `64G`
 - `dev_tools=basic` — installs Git, Python, Node.js, and VS Code in Windows
 - `custom_wallpaper=yes` — use `oem/wallpaper.jpg` (replace it with your own image)
 - `auto_extend=yes` — start the next session when it ends
 
-All Windows options: see [docs/WINDOWS11-DOCKUR.md](docs/WINDOWS11-DOCKUR.md).
+All Windows options: see [docs/WINDOWS.MD](docs/WINDOWS.MD).
 
 ## Windows snapshot (skip the long install)
 

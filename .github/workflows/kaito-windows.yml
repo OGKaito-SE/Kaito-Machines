@@ -29,15 +29,15 @@ on:
           - bore
           - ngrok
       win11_version:
-        description: 'Dockur VERSION (11e = Win11 Enterprise Eval, 90 days, no key)'
+        description: 'Windows version'
         required: false
-        default: '11'
+        default: 'Windows 11 Pro'
         type: choice
         options:
-          - '11'
-          - '11e'
-          - '2022'
-          - '2025'
+          - 'Windows 11 Pro'
+          - 'Windows 11 Enterprise'
+          - 'Windows 2022'
+          - 'Windows 2025'
       dockur_ram:
         description: 'Dockur RAM_SIZE'
         required: false
@@ -151,6 +151,21 @@ jobs:
           ACCESS: ${{ inputs.access || 'tailscale' }}
         run: bash scripts/linux/preflight-check.sh
 
+      - name: Normalize Windows version
+        id: windows_version
+        shell: bash
+        env:
+          WINDOWS_VERSION_LABEL: ${{ inputs.win11_version || 'Windows 11 Pro' }}
+        run: |
+          case "$WINDOWS_VERSION_LABEL" in
+            'Windows 11 Pro'|'11') version='11'; label='Windows 11 Pro' ;;
+            'Windows 11 Enterprise'|'11e') version='11e'; label='Windows 11 Enterprise' ;;
+            'Windows 2022'|'2022') version='2022'; label='Windows 2022' ;;
+            'Windows 2025'|'2025') version='2025'; label='Windows 2025' ;;
+            *) echo "ERROR: unsupported Windows version '$WINDOWS_VERSION_LABEL'." >&2; exit 1 ;;
+          esac
+          printf 'version=%s\nlabel=%s\n' "$version" "$label" >> "$GITHUB_OUTPUT"
+
       - name: Clean old runs
         shell: bash
         continue-on-error: true
@@ -174,7 +189,7 @@ jobs:
         shell: bash
         timeout-minutes: 240
         env:
-          WIN11_VERSION: ${{ inputs.win11_version || '11' }}
+          WIN11_VERSION: ${{ steps.windows_version.outputs.version }}
           DOCKUR_RAM: ${{ inputs.dockur_ram || '8G' }}
           DOCKUR_CORES: ${{ inputs.dockur_cores || '4' }}
           DOCKUR_DISK: ${{ inputs.dockur_disk || '64G' }}
@@ -266,7 +281,7 @@ jobs:
           VM_HOSTNAME: ${{ inputs.hostname || 'kaitodockur' }}
           RDP_USER: ${{ inputs.rdp_user || 'kaito' }}
           ACCESS: ${{ inputs.access || 'tailscale' }}
-          WIN11_VERSION: ${{ inputs.win11_version || '11' }}
+          WIN11_VERSION: ${{ steps.windows_version.outputs.label }}
           DOCKUR_RAM: ${{ inputs.dockur_ram || '8G' }}
           DOCKUR_CORES: ${{ inputs.dockur_cores || '4' }}
           DOCKUR_DISK: ${{ inputs.dockur_disk || '64G' }}
