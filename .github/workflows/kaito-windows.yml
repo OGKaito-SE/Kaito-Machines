@@ -1,5 +1,5 @@
 # rdpfree-workflow-schema: 10
-name: Kaito - Dockur
+name: Kaito - Windows
 
 on:
   workflow_dispatch:

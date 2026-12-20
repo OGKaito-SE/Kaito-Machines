@@ -44,7 +44,7 @@ RDP is blocked on non-Tailscale interfaces. The Ubuntu runner is temporary: file
    - `TAILSCALE_AUTH_KEY` — for the default private mode
    - `NGROK_AUTH_TOKEN` — only for `access=ngrok`
    - Optional: `SNAPSHOT_KEY`, `WINDOWS_PRODUCT_KEY`
-3. Go to **Actions -> Kaito - Dockur -> Run workflow** and start it.
+3. Go to **Actions -> Kaito - Windows -> Run workflow** and start it.
 4. Wait for setup to finish. First boot takes about 30–90 minutes.
 5. Connect with RDP. User name: `kaito`. Password: your `RDP_PASSWORD` secret.
 
