@@ -30,10 +30,10 @@ jobs:
           for f in scripts/macos/*.sh; do /bin/bash -n "$f" && echo "OK  $f"; done
       - name: Dry-run the booster and the tuning (nothing is deleted)
         run: |
-          KZ_DRY_RUN=1 /bin/bash scripts/macos/booster.sh max
-          KZ_DRY_RUN=1 /bin/bash scripts/macos/tune.sh max
+          KAITO_DRY_RUN=1 /bin/bash scripts/macos/booster.sh max
+          KAITO_DRY_RUN=1 /bin/bash scripts/macos/tune.sh max
       - name: The keepalive loop ends on time
-        run: KZ_DURATION_SECONDS=3 KZ_TICK=1 KZ_IDLE=0 /bin/bash scripts/macos/keepalive.sh
+        run: KAITO_DURATION_SECONDS=3 KAITO_TICK=1 KAITO_IDLE=0 /bin/bash scripts/macos/keepalive.sh
 
   workflows:
     name: Workflow files

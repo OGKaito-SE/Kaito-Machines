@@ -4,18 +4,18 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=lib.sh
 . "$HERE/lib.sh"
 
-user="${KZ_USERNAME:-runner}"
-desktop="$(kz_lower "${KZ_DESKTOP:-true}")"
-host="${KZ_HOST:-}"
-rows="$(mktemp -t kazama-diag.XXXXXX)"
+user="${KAITO_USERNAME:-runner}"
+desktop="$(kaito_lower "${KAITO_DESKTOP:-true}")"
+host="${KAITO_HOST:-}"
+rows="$(mktemp -t kaito-diag.XXXXXX)"
 add() { printf '%s\t%s\t%s\n' "$1" "$2" "$3" >>"$rows"; }
 
-if kz_port_open 22; then add OK "SSH listener on port 22" "listening"; else add FAIL "SSH listener on port 22" "nothing listening - Remote Login is off"; fi
+if kaito_port_open 22; then add OK "SSH listener on port 22" "listening"; else add FAIL "SSH listener on port 22" "nothing listening - Remote Login is off"; fi
 rl="$(sudo systemsetup -getremotelogin 2>&1 | head -n 1 | sed 's/^Remote Login: //' || true)"
 add INFO "Remote Login setting" "${rl:-unknown}"
 
 if [ "$desktop" = true ]; then
-  if kz_port_open 5900; then add OK "Screen Sharing listener on port 5900" "listening"; else add WARN "Screen Sharing listener on port 5900" "not listening - GUI unavailable (SSH still works)"; fi
+  if kaito_port_open 5900; then add OK "Screen Sharing listener on port 5900" "listening"; else add WARN "Screen Sharing listener on port 5900" "not listening - GUI unavailable (SSH still works)"; fi
   if pgrep -x screensharingd >/dev/null 2>&1 || pgrep -x ARDAgent >/dev/null 2>&1; then add OK "Screen Sharing agent" "running"; else add INFO "Screen Sharing agent" "not running yet (starts on the first connection)"; fi
 fi
 
@@ -48,13 +48,13 @@ echo
 awk -F'\t' '{ printf "  [%-4s] %s - %s\n", $1, $2, $3 }' "$rows"
 echo
 if [ "${fails:-0}" -gt 0 ]; then
-  kz_warn "Self-test: $fails check(s) FAILED - see the job summary." "Self-test: $fails pemeriksaan GAGAL - lihat job summary."
+  kaito_warn "Self-test: $fails check(s) FAILED - see the job summary." "Self-test: $fails pemeriksaan GAGAL - lihat job summary."
 else
-  kz_info "Self-test: server side looks fine." "Self-test: sisi server terlihat baik."
+  kaito_info "Self-test: server side looks fine." "Self-test: sisi server terlihat baik."
 fi
 
 table="$(awk -F'\t' '{ gsub(/\|/, "/", $3); printf "| %s | %s | %s |\n", $1, $2, $3 }' "$rows")"
-kz_summary "
+kaito_summary "
 
 | Result | Check | Detail |
 |---|---|---|

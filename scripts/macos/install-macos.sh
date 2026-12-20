@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # ============================================================
-# Kazama macOS — install on a Mac you own (no virtual machine, no GitHub Actions)
-# Developer  : @kazamaofficial-git
-# Repository : https://github.com/kazamaofficial-git/kazama-macos
+# Kaito macOS — install on a Mac you own (no virtual machine, no GitHub Actions)
+# Developer  : @OGKaito-SE
+# Repository : https://github.com/OGKaito-SE/Kaito-Machines
 # ============================================================
 # Turns a real Mac (mini, MacBook, iMac, a rented Mac) into a remote-ready machine:
 #   login user + SSH (Remote Login) + Screen Sharing + optional Tailscale + Storage Booster + tuning.
 #
-#   sudo bash scripts/macos/install-macos.sh --user kazama --tailscale-authkey tskey-auth-xxxx --booster safe
+#   sudo bash scripts/macos/install-macos.sh --user kaito --tailscale-authkey tskey-auth-xxxx --booster safe
 #
 # Options:
 #   --user NAME               account to create / use                    (default: the user who ran sudo)
@@ -45,16 +45,16 @@ while [ "$#" -gt 0 ]; do
     --tune) tune="${2:?}"; shift 2 ;;
     --desktop) desktop="${2:?}"; shift 2 ;;
     --vnc-legacy) vnc_legacy="${2:?}"; shift 2 ;;
-    --language) KZ_LANG="${2:?}"; shift 2 ;;
+    --language) KAITO_LANG="${2:?}"; shift 2 ;;
     -h | --help) sed -n '2,30p' "${BASH_SOURCE[0]}"; exit 0 ;;
-    *) kz_die "Unknown option: $1 (use --help)" "Opsi tidak dikenal: $1 (pakai --help)" ;;
+    *) kaito_die "Unknown option: $1 (use --help)" "Opsi tidak dikenal: $1 (pakai --help)" ;;
   esac
 done
-export KZ_LANG
+export KAITO_LANG
 
-[ "$(uname -s)" = Darwin ] || kz_die "This installer is for macOS." "Installer ini untuk macOS."
-[ "$(id -u)" -eq 0 ] || kz_die "Run it with sudo: sudo bash scripts/macos/install-macos.sh ..." "Jalankan dengan sudo: sudo bash scripts/macos/install-macos.sh ..."
-[ -n "$user" ] && [ "$user" != root ] || kz_die "Give a user with --user NAME." "Berikan user dengan --user NAME."
+[ "$(uname -s)" = Darwin ] || kaito_die "This installer is for macOS." "Installer ini untuk macOS."
+[ "$(id -u)" -eq 0 ] || kaito_die "Run it with sudo: sudo bash scripts/macos/install-macos.sh ..." "Jalankan dengan sudo: sudo bash scripts/macos/install-macos.sh ..."
+[ -n "$user" ] && [ "$user" != root ] || kaito_die "Give a user with --user NAME." "Berikan user dengan --user NAME."
 
 # ---- password (interactive, never echoed) -------------------------------------
 if [ -z "${MAC_PASSWORD:-}" ]; then
@@ -62,10 +62,10 @@ if [ -z "${MAC_PASSWORD:-}" ]; then
   read -r -s first; echo
   printf '%s: ' "$(msg 'Repeat password' 'Ulangi password')"
   read -r -s second; echo
-  [ "$first" = "$second" ] || kz_die "Passwords do not match." "Password tidak sama."
+  [ "$first" = "$second" ] || kaito_die "Passwords do not match." "Password tidak sama."
   MAC_PASSWORD="$first"
 fi
-export MAC_PASSWORD KZ_USERNAME="$user" KZ_DESKTOP="$desktop" KZ_VNC_LEGACY="$vnc_legacy"
+export MAC_PASSWORD KAITO_USERNAME="$user" KAITO_DESKTOP="$desktop" KAITO_VNC_LEGACY="$vnc_legacy"
 
 # ---- 1) access --------------------------------------------------------------
 bash "$HERE/setup-access.sh"
@@ -74,13 +74,13 @@ unset MAC_PASSWORD first second
 # ---- 2) Tailscale (optional) --------------------------------------------------
 address=''
 if [ -n "$ts_key" ]; then
-  TAILSCALE_AUTHKEY="$ts_key" KZ_TS_HOSTNAME="$ts_host" bash "$HERE/tunnel-tailscale.sh"
+  TAILSCALE_AUTHKEY="$ts_key" KAITO_TS_HOSTNAME="$ts_host" bash "$HERE/tunnel-tailscale.sh"
   address="$(tailscale ip -4 2>/dev/null | head -n 1 || true)"
 fi
 
 # ---- 3) tuning + booster ------------------------------------------------------
 [ "$tune" = off ] || bash "$HERE/tune.sh" "$tune"
-[ "$booster" = off ] || KZ_KEEP="$keep" bash "$HERE/booster.sh" "$booster"
+[ "$booster" = off ] || KAITO_KEEP="$keep" bash "$HERE/booster.sh" "$booster"
 
 # ---- done -------------------------------------------------------------------
 if [ -z "$address" ]; then
@@ -88,7 +88,7 @@ if [ -z "$address" ]; then
 fi
 echo
 echo "=============================================="
-echo " $(msg 'Kazama macOS is ready' 'Kazama macOS siap')"
+echo " $(msg 'Kaito macOS is ready' 'Kaito macOS siap')"
 echo "   ssh $user@$address"
 [ "$desktop" = true ] && echo "   vnc://$address   ($(msg 'Finder > Go > Connect to Server (Cmd+K)' 'Finder > Go > Connect to Server (Cmd+K)'))"
 echo "=============================================="

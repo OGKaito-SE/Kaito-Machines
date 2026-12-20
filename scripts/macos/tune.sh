@@ -5,10 +5,10 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$HERE/lib.sh"
 
 LEVEL="${1:-light}"
-case "$LEVEL" in off | light | max) ;; *) kz_die "Unknown level '$LEVEL' (off|light|max)." "Level '$LEVEL' tidak dikenal (off|light|max)." ;; esac
+case "$LEVEL" in off | light | max) ;; *) kaito_die "Unknown level '$LEVEL' (off|light|max)." "Level '$LEVEL' tidak dikenal (off|light|max)." ;; esac
 [ "$LEVEL" = off ] && exit 0
-DRY="${KZ_DRY_RUN:-0}"
-user="${KZ_USERNAME:-runner}"
+DRY="${KAITO_DRY_RUN:-0}"
+user="${KAITO_USERNAME:-runner}"
 APPLIED=0
 
 apply() {
@@ -22,7 +22,7 @@ apply() {
   fi
 }
 
-printf '\n  KAZAMA Tune (macOS) - %s\n' "$LEVEL"
+printf '\n  KAITO Tune (macOS) - %s\n' "$LEVEL"
 uid="$(id -u "$user" 2>/dev/null || echo 501)"
 
 apply "Never sleep" "Tidak pernah sleep" sudo pmset -a sleep 0 displaysleep 0 disksleep 0

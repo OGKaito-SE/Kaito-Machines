@@ -3,8 +3,7 @@
 Run a remote Mac by SSH and Screen Sharing (VNC) over Tailscale.
 Two ways: a GitHub macOS runner (max 6 hours, wiped after), or a Mac you own.
 
-Based on [kazama-macos](https://github.com/kazamaofficial-git/kazama-macos)
-(commit `fa06b58`, MIT). License: [scripts/macos/LICENSE](../scripts/macos/LICENSE).
+License: MIT. See [LICENSE](../LICENSE).
 
 ## GitHub Actions way
 

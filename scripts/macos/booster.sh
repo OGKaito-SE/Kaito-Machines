@@ -5,17 +5,17 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$HERE/lib.sh"
 
 MODE="${1:-safe}"
-case "$MODE" in safe | deep | max) ;; *) kz_die "Unknown mode '$MODE' (safe|deep|max)." "Mode '$MODE' tidak dikenal (safe|deep|max)." ;; esac
-DRY="${KZ_DRY_RUN:-0}"
-CATALOG="${KZ_CATALOG:-$HERE/macos-catalog.conf}"
-KEEP=",$(kz_lower "${KZ_KEEP:-chrome,xcode}" | tr -d ' '),"
-LIMIT="${KZ_BOOST_MAX_MINUTES:-20}"
+case "$MODE" in safe | deep | max) ;; *) kaito_die "Unknown mode '$MODE' (safe|deep|max)." "Mode '$MODE' tidak dikenal (safe|deep|max)." ;; esac
+DRY="${KAITO_DRY_RUN:-0}"
+CATALOG="${KAITO_CATALOG:-$HERE/macos-catalog.conf}"
+KEEP=",$(kaito_lower "${KAITO_KEEP:-chrome,xcode}" | tr -d ' '),"
+LIMIT="${KAITO_BOOST_MAX_MINUTES:-20}"
 case "$LIMIT" in '' | *[!0-9]*) LIMIT=20 ;; esac
 START_TS="$(date +%s)"
 DEADLINE=0
 [ "$LIMIT" -gt 0 ] && DEADLINE=$((START_TS + LIMIT * 60))
 MACOS_VERSION="macOS $(sw_vers -productVersion 2>/dev/null || echo unknown)"
-mkdir -p /tmp/kazama
+mkdir -p /tmp/kaito
 
 is_kept() { case "$KEEP" in *",$1,"*) return 0 ;; esac; return 1; }
 past_deadline() { [ "$DEADLINE" -gt 0 ] && [ "$(date +%s)" -ge "$DEADLINE" ]; }
@@ -38,7 +38,7 @@ delete_tree() {
   { [ -e "$path" ] || [ -L "$path" ]; } || return 0
   if [ "$DRY" = 1 ]; then printf '   [dry-run] rm -rf %s\n' "$path"; return 0; fi
   if [ -d "$path" ] && [ ! -L "$path" ]; then
-    kz_bounded "$secs" sudo sh -c 'find "$1" -mindepth 1 -maxdepth 1 -print0 | xargs -0 -n 1 -P 8 rm -rf; rm -rf "$1"' sh "$path" >/dev/null 2>&1 || true
+    kaito_bounded "$secs" sudo sh -c 'find "$1" -mindepth 1 -maxdepth 1 -print0 | xargs -0 -n 1 -P 8 rm -rf; rm -rf "$1"' sh "$path" >/dev/null 2>&1 || true
   else
     sudo rm -rf "$path" >/dev/null 2>&1 || true
   fi
@@ -63,15 +63,15 @@ step() {
     printf '  - %s ... %s\n' "$name" "$(msg 'skipped (time limit)' 'dilewati (batas waktu)')"
     return 0
   fi
-  before="$(kz_free_bytes)"
+  before="$(kaito_free_bytes)"
   t0="$(date +%s)"
   printf '  * %s ...' "$name"
-  "$@" >/dev/null 2>>/tmp/kazama/booster.err || true
-  after="$(kz_free_bytes)"
+  "$@" >/dev/null 2>>/tmp/kaito/booster.err || true
+  after="$(kaito_free_bytes)"
   freed=$((after - before))
   [ "$freed" -lt 0 ] && freed=0
   secs=$(($(date +%s) - t0))
-  printf ' +%s  (%ss)\n' "$(kz_human "$freed")" "$secs"
+  printf ' +%s  (%ss)\n' "$(kaito_human "$freed")" "$secs"
   RESULT_NAMES+=("$name")
   RESULT_FREED+=("$freed")
   RESULT_SECS+=("$secs")
@@ -90,12 +90,12 @@ do_logs() {
 }
 do_tmp() {
   if [ "$DRY" = 1 ]; then printf '   [dry-run] clean /private/var/tmp\n'; return 0; fi
-  sudo find /private/var/tmp -mindepth 1 -maxdepth 1 ! -name 'com.apple.*' ! -name 'kazama*' -exec rm -rf {} + >/dev/null 2>&1 || true
+  sudo find /private/var/tmp -mindepth 1 -maxdepth 1 ! -name 'com.apple.*' ! -name 'kaito*' -exec rm -rf {} + >/dev/null 2>&1 || true
 }
 do_brew() {
   command -v brew >/dev/null 2>&1 || return 0
   if [ "$DRY" = 1 ]; then printf '   [dry-run] brew cleanup\n'; return 0; fi
-  kz_brew cleanup -s --prune=all >/dev/null 2>&1 || true
+  kaito_brew cleanup -s --prune=all >/dev/null 2>&1 || true
   delete_tree "$(brew --cache 2>/dev/null || echo /nonexistent)" 300
 }
 do_dev_caches() {
@@ -130,9 +130,9 @@ do_reports() {
 
 do_simulators() {
   if [ "$DRY" != 1 ] && command -v xcrun >/dev/null 2>&1; then
-    kz_bounded "$(remaining 600)" xcrun simctl shutdown all >/dev/null 2>&1 || true
-    kz_bounded "$(remaining 600)" xcrun simctl delete all >/dev/null 2>&1 || true
-    kz_bounded "$(remaining 600)" xcrun simctl runtime delete all >/dev/null 2>&1 || true
+    kaito_bounded "$(remaining 600)" xcrun simctl shutdown all >/dev/null 2>&1 || true
+    kaito_bounded "$(remaining 600)" xcrun simctl delete all >/dev/null 2>&1 || true
+    kaito_bounded "$(remaining 600)" xcrun simctl runtime delete all >/dev/null 2>&1 || true
   fi
   delete_tree /Library/Developer/CoreSimulator/Volumes 900
   delete_tree /Library/Developer/CoreSimulator/Images 900
@@ -185,7 +185,7 @@ entry_present() {
 }
 
 do_catalog() {
-  [ -r "$CATALOG" ] || { kz_warn "Catalog not found: $CATALOG" "Katalog tidak ditemukan: $CATALOG"; return 0; }
+  [ -r "$CATALOG" ] || { kaito_warn "Catalog not found: $CATALOG" "Katalog tidak ditemukan: $CATALOG"; return 0; }
   local line id name folders special
   while IFS= read -r line; do
     case "$line" in '' | '#'* | ' '*'#'*) continue ;; esac
@@ -200,9 +200,9 @@ do_catalog() {
   done <"$CATALOG"
 }
 
-start_free="$(kz_free_bytes)"
-printf '\n  KAZAMA Storage Booster (macOS)\n  Mode: %s   %s: %s\n  %s   Keep: %s   %s: %s min\n\n' \
-  "$MODE" "$(msg 'Free now' 'Kosong sekarang')" "$(kz_human "$start_free")" "$MACOS_VERSION" "${KEEP//,/ }" \
+start_free="$(kaito_free_bytes)"
+printf '\n  KAITO Storage Booster (macOS)\n  Mode: %s   %s: %s\n  %s   Keep: %s   %s: %s min\n\n' \
+  "$MODE" "$(msg 'Free now' 'Kosong sekarang')" "$(kaito_human "$start_free")" "$MACOS_VERSION" "${KEEP//,/ }" \
   "$(msg 'Time limit' 'Batas waktu')" "$LIMIT"
 
 step "Caches" "Cache" do_caches
@@ -220,22 +220,22 @@ if [ "$MODE" = deep ] || [ "$MODE" = max ]; then
 fi
 [ "$MODE" = max ] && do_catalog
 
-end_free="$(kz_free_bytes)"
+end_free="$(kaito_free_bytes)"
 gained=$((end_free - start_free))
 [ "$gained" -lt 0 ] && gained=0
-line="$(msg 'Free space' 'Ruang kosong'): $(kz_human "$start_free") -> $(kz_human "$end_free") (+$(kz_human "$gained"))"
+line="$(msg 'Free space' 'Ruang kosong'): $(kaito_human "$start_free") -> $(kaito_human "$end_free") (+$(kaito_human "$gained"))"
 printf '\n  %s\n\n' "$line"
 
 rows=''
 i=0
 while [ "$i" -lt "${#RESULT_NAMES[@]}" ]; do
   if [ "${RESULT_FREED[$i]}" -gt 0 ]; then
-    rows="${rows}| ${RESULT_NAMES[$i]} | $(kz_human "${RESULT_FREED[$i]}") | ${RESULT_SECS[$i]}s |
+    rows="${rows}| ${RESULT_NAMES[$i]} | $(kaito_human "${RESULT_FREED[$i]}") | ${RESULT_SECS[$i]}s |
 "
   fi
   i=$((i + 1))
 done
-kz_summary "
+kaito_summary "
 
 **${line}**
 
@@ -243,7 +243,7 @@ kz_summary "
 |---|---|---|
 ${rows}"
 if [ "${#SKIPPED[@]}" -gt 0 ]; then
-  kz_summary "**Skipped because of the time limit (${LIMIT} min):** $(printf '%s, ' "${SKIPPED[@]}" | sed 's/, $//')"
-  kz_info "${#SKIPPED[@]} step(s) skipped because of the ${LIMIT}-minute time limit (raise boost_max_minutes)." "${#SKIPPED[@]} langkah dilewati karena batas waktu ${LIMIT} menit (naikkan boost_max_minutes)."
+  kaito_summary "**Skipped because of the time limit (${LIMIT} min):** $(printf '%s, ' "${SKIPPED[@]}" | sed 's/, $//')"
+  kaito_info "${#SKIPPED[@]} step(s) skipped because of the ${LIMIT}-minute time limit (raise boost_max_minutes)." "${#SKIPPED[@]} langkah dilewati karena batas waktu ${LIMIT} menit (naikkan boost_max_minutes)."
 fi
 exit 0

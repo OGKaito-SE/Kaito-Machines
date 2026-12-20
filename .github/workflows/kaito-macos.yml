@@ -86,24 +86,24 @@ jobs:
       run:
         shell: bash
     env:
-      KZ_LANG: ${{ inputs.language }}
-      KZ_MACOS: ${{ inputs.macos }}
-      KZ_USERNAME: ${{ inputs.username }}
-      KZ_DESKTOP: ${{ inputs.desktop }}
-      KZ_VNC_LEGACY: ${{ inputs.vnc_legacy }}
-      KZ_KEEP: ${{ inputs.keep }}
-      KZ_BOOST_MAX_MINUTES: ${{ inputs.boost_max_minutes }}
-      KZ_DURATION: ${{ inputs.duration }}
-      KZ_IDLE: ${{ inputs.idle_timeout }}
-      KZ_TS_HOSTNAME: ${{ inputs.tailscale_hostname }}
-      KZ_PACKAGES: ${{ inputs.packages }}
-      KZ_SAVE_FILES: ${{ inputs.save_files }}
+      KAITO_LANG: ${{ inputs.language }}
+      KAITO_MACOS: ${{ inputs.macos }}
+      KAITO_USERNAME: ${{ inputs.username }}
+      KAITO_DESKTOP: ${{ inputs.desktop }}
+      KAITO_VNC_LEGACY: ${{ inputs.vnc_legacy }}
+      KAITO_KEEP: ${{ inputs.keep }}
+      KAITO_BOOST_MAX_MINUTES: ${{ inputs.boost_max_minutes }}
+      KAITO_DURATION: ${{ inputs.duration }}
+      KAITO_IDLE: ${{ inputs.idle_timeout }}
+      KAITO_TS_HOSTNAME: ${{ inputs.tailscale_hostname }}
+      KAITO_PACKAGES: ${{ inputs.packages }}
+      KAITO_SAVE_FILES: ${{ inputs.save_files }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
       - name: Start timer
-        run: echo "KZ_STARTED_AT=$(date +%s)" >> "$GITHUB_ENV"
+        run: echo "KAITO_STARTED_AT=$(date +%s)" >> "$GITHUB_ENV"
 
       - name: Set up access (user, SSH, Screen Sharing)
         env:
@@ -125,13 +125,13 @@ jobs:
 
       - name: Show connection details
         env:
-          KZ_HOST: ${{ steps.tailscale.outputs.host }}
-          KZ_NAME: ${{ steps.tailscale.outputs.name }}
+          KAITO_HOST: ${{ steps.tailscale.outputs.host }}
+          KAITO_NAME: ${{ steps.tailscale.outputs.name }}
         run: bash scripts/macos/show-connection.sh
 
       - name: Connection self-test
         env:
-          KZ_HOST: ${{ steps.tailscale.outputs.host }}
+          KAITO_HOST: ${{ steps.tailscale.outputs.host }}
         run: bash scripts/macos/diagnose.sh
 
       - name: Performance tuning

@@ -4,12 +4,12 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=lib.sh
 . "$HERE/lib.sh"
 
-host="${KZ_HOST:?KZ_HOST is required}"
-name="${KZ_NAME:-}"
-user="${KZ_USERNAME:-runner}"
-desktop="$(kz_lower "${KZ_DESKTOP:-true}")"
-duration="${KZ_DURATION:-330}"
-title="$(msg 'Kazama macOS is ready' 'Kazama macOS siap')"
+host="${KAITO_HOST:?KAITO_HOST is required}"
+name="${KAITO_NAME:-}"
+user="${KAITO_USERNAME:-runner}"
+desktop="$(kaito_lower "${KAITO_DESKTOP:-true}")"
+duration="${KAITO_DURATION:-330}"
+title="$(msg 'Kaito macOS is ready' 'Kaito macOS siap')"
 
 gui=''
 if [ "$desktop" = true ]; then
@@ -27,11 +27,11 @@ ending="$(msg \
   "This session lasts at most **${duration} minutes**. Cancel the workflow run to stop it earlier. Everything on this machine is erased when it ends." \
   "Sesi ini berlangsung maksimal **${duration} menit**. Batalkan workflow run untuk menghentikan lebih awal. Semua data di mesin ini terhapus saat sesi berakhir.")"
 
-kz_summary "## 🖥️ ${title}
+kaito_summary "## 🖥️ ${title}
 
 | | |
 |---|---|
-| **Runner** | \`${KZ_MACOS:-macos}\` |
+| **Runner** | \`${KAITO_MACOS:-macos}\` |
 | **Address (Tailscale)** | \`${host}\`${name:+ (\`${name}\`)} |
 | **Username** | \`${user}\` |
 
@@ -47,7 +47,7 @@ ${gui}
 
 ${ending}
 
-— *Kazama · @kazamaofficial-git*"
+— *Kaito · @OGKaito-SE*"
 
 echo
 echo "=============================================="
