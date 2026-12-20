@@ -1,10 +1,8 @@
 <div align="center">
-<img width="100%" alt="Kaito-Machine" src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=12,20,35&height=220&section=header&text=Kaito-Machine&fontSize=70&fontColor=ffffff&animation=twinkling&fontAlignY=38&desc=Windows%20%7C%20macOS%20%7C%20Linux%20Remote%20Machines&descAlignY=58&descSize=19"/>
+<img width="100%" alt="Kaito-Machine" src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=12,20,35&height=300&section=header&text=Kaito-Machine&fontSize=88&fontColor=ffffff&animation=twinkling&fontAlignY=34&desc=Windows%20%7C%20macOS%20%7C%20Linux%20Remote%20Machines&descAlignY=62&descSize=23"/>
 </div>
 
 <div align="center">
-<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=24&pause=1000&color=2F80ED&center=true&vCenter=true&width=700&lines=Windows+11+Pro+-+RDP+access;macOS+-+SSH+%2B+Screen+Sharing;Private+by+default+-+Tailscale;Linux+Docker+host+for+Windows" alt="Windows 11 Pro - RDP access, macOS - SSH + Screen Sharing, Private by default - Tailscale, Linux Docker host for Windows"/>
-<br/>
 <img src="https://img.shields.io/badge/Windows-11_Pro-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="Windows 11 Pro"/>
 <img src="https://img.shields.io/badge/macOS-SSH_%2B_VNC-000000?style=for-the-badge&logo=apple&logoColor=white" alt="macOS SSH and VNC"/>
 <img src="https://img.shields.io/badge/Linux-Dockur-FCC624?style=for-the-badge&logo=linux&logoColor=black" alt="Linux Dockur"/>
