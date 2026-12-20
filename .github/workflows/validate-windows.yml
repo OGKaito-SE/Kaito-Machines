@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - '.github/workflows/kaito-windows.yml'
+      - '.github/workflows/kaito-linux.yml'
       - '.github/workflows/validate-windows.yml'
       - 'scripts/linux/**'
       - 'scripts/macos/**'
@@ -13,6 +14,7 @@ on:
   pull_request:
     paths:
       - '.github/workflows/kaito-windows.yml'
+      - '.github/workflows/kaito-linux.yml'
       - '.github/workflows/validate-windows.yml'
       - 'scripts/linux/**'
       - 'scripts/macos/**'
@@ -46,6 +48,11 @@ jobs:
           bash -n scripts/linux/capture-snapshot.sh
           bash -n scripts/linux/cleanup-actions.sh
           bash -n scripts/linux/publish-status.sh
+          bash -n scripts/linux/setup-ubuntu-desktop.sh
+          bash -n scripts/linux/start-ubuntu-desktop.sh
+          bash -n scripts/linux/show-ubuntu-connection.sh
+          bash -n scripts/linux/keepalive-ubuntu.sh
+          bash -n scripts/linux/cleanup-ubuntu-desktop.sh
           for f in scripts/macos/*.sh; do bash -n "$f"; done
           echo "bash -n: OK"
 

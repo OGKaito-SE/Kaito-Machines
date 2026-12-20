@@ -1,0 +1,71 @@
+name: Kaito - Linux (Ubuntu)
+
+run-name: "Kaito Linux · Ubuntu 24.04 XFCE · ${{ inputs.duration_minutes }} min"
+
+on:
+  workflow_dispatch:
+    inputs:
+      duration_minutes:
+        description: "Session length in minutes (5-330; counted from job start)"
+        type: string
+        required: true
+        default: "330"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kaito-linux
+  cancel-in-progress: false
+
+jobs:
+  remote:
+    name: Ubuntu 24.04 XFCE desktop
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Record job start time
+        run: echo "KAITO_LINUX_STARTED_AT=$(date +%s)" >> "$GITHUB_ENV"
+
+      - name: Install XFCE and configure RDP login
+        env:
+          DESKTOP_USER: runner
+          LINUX_PASSWORD: ${{ secrets.LINUX_PASSWORD }}
+          TAILSCALE_AUTH_KEY: ${{ secrets.TAILSCALE_AUTH_KEY }}
+        run: bash scripts/linux/setup-ubuntu-desktop.sh
+
+      - name: Join Tailscale
+        uses: tailscale/github-action@v4
+        with:
+          authkey: ${{ secrets.TAILSCALE_AUTH_KEY }}
+          hostname: kaito-ubuntu-${{ github.run_id }}
+          args: --accept-dns=false --accept-routes=false
+
+      - name: Restrict RDP to Tailscale and start desktop
+        env:
+          DESKTOP_USER: runner
+        run: bash scripts/linux/start-ubuntu-desktop.sh
+
+      - name: Show connection details
+        env:
+          DESKTOP_USER: runner
+        run: bash scripts/linux/show-ubuntu-connection.sh
+
+      - name: Keep session alive
+        env:
+          DURATION_MINUTES: ${{ inputs.duration_minutes }}
+        run: bash scripts/linux/keepalive-ubuntu.sh
+
+      - name: Stop desktop and lock login
+        if: always()
+        env:
+          DESKTOP_USER: runner
+        run: bash scripts/linux/cleanup-ubuntu-desktop.sh
