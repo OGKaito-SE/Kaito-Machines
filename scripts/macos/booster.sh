@@ -33,7 +33,44 @@ run() {
 }
 
 delete_tree() {
-  local path=$1 secs
+  local path=$1 secs rest stripped
+  stripped="${path%/}"
+  case "$stripped" in
+    /*) ;;
+    *)
+      printf '  ! refused unsafe delete path: %s\n' "$path"
+      return 0
+      ;;
+  esac
+  case "$stripped" in
+    ""|"/"|"/Applications"|"/System"|"/System/"*|"/Library"|"/Library/Applications"|"/Library/Applications/"*|"/Library/Frameworks"|"/usr"|"/usr/local"|"/usr/bin"|"/usr/bin/"*|"/usr/sbin"|"/usr/sbin/"*|"/usr/lib"|"/usr/lib/"*|"/usr/libexec"|"/usr/libexec/"*|"/usr/include"|"/usr/include/"*|"/var"|"/var/"*|"/etc"|"/etc/"*|"/private"|"/bin"|"/bin/"*|"/sbin"|"/sbin/"*|"/dev"|"/dev/"*|"/Users"|"/home"|"/home/"*|"/opt"|"."|".."|"~"|"~/"*|*"/../"*|*"/.."|*\\*)
+      printf '  ! refused unsafe delete path: %s\n' "$path"
+      return 0
+      ;;
+  esac
+  case "$stripped" in
+    /Users/*/Desktop|/Users/*/Documents|/Users/*/Downloads|/Users/*/Pictures|/Users/*/Music|/Users/*/Movies)
+      printf '  ! refused unsafe delete path: %s\n' "$path"
+      return 0
+      ;;
+    /Users/*)
+      rest="${stripped#/Users/}"
+      case "$rest" in
+        */*) ;;
+        *)
+          printf '  ! refused unsafe delete path: %s\n' "$path"
+          return 0
+          ;;
+      esac
+      ;;
+  esac
+  case "${stripped#/}" in
+    */*) ;;
+    *)
+      printf '  ! refused unsafe delete path: %s\n' "$path"
+      return 0
+      ;;
+  esac
   secs="$(remaining "${2:-900}")"
   { [ -e "$path" ] || [ -L "$path" ]; } || return 0
   if [ "$DRY" = 1 ]; then printf '   [dry-run] rm -rf %s\n' "$path"; return 0; fi

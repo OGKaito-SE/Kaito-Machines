@@ -46,6 +46,11 @@ never put it in the command line.
 
 - A GitHub run lasts at most 6 hours. All data is wiped after.
 - SSH is reliable. Screen Sharing can show a black screen on some setups.
+- Screen Sharing is opened only for the session user, and the macOS
+  firewall is left as-is. Reserved/system user names are refused, and
+  existing accounts below uid 500 are never password-reset.
+- Account creation can briefly show the password in the runner's process
+  list. Some macOS tools only accept it as an argument.
 - GitHub's rules are for building software. Remote use can get an account
   suspended. Use a private repo you can afford to lose, or install on
   a Mac you own.

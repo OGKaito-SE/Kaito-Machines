@@ -14,6 +14,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Lint shell scripts
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
@@ -24,6 +26,8 @@ jobs:
     runs-on: macos-26-intel
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Parse every script with the bash that ships with macOS
         run: |
           /bin/bash --version | head -n 1
@@ -40,5 +44,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Validate YAML
         run: python3 -c "import yaml,glob; [yaml.safe_load(open(f)) for f in glob.glob('.github/workflows/*.yml')]; print('workflows OK')"

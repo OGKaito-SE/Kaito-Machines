@@ -31,29 +31,98 @@ fi
 
 extract_archive() {
   local archive="$1"
-  log "Extracting $archive -> win11-storage/"
+  local stage list_file member m img found=0
+  stage="$(mktemp -d "$WORK/.extract.XXXXXX")"
+  list_file="$(mktemp "$WORK/.members.XXXXXX")"
   case "$archive" in
     *.zip)
       command -v unzip >/dev/null 2>&1 || { sudo apt-get install -y -qq unzip; }
-      unzip -o -q "$archive" -d "$STORAGE"
+      unzip -Z1 "$archive" >"$list_file"
       ;;
     *.7z)
       command -v 7z >/dev/null 2>&1 || { sudo apt-get install -y -qq p7zip-full; }
-      7z x -y -o"$STORAGE" "$archive" >/dev/null
-      ;;
-    *.tar.gz|*.tgz)
-      tar -xzpf "$archive" -C "$STORAGE" --no-same-owner
+      7z l -slt "$archive" 2>/dev/null | sed -n 's/^Path = //p' | grep -vxF "$(basename "$archive")" >"$list_file" || true
       ;;
     *.tar.zst)
-      tar --zstd -xpf "$archive" -C "$STORAGE" --no-same-owner
-      ;;
-    *.tar)
-      tar -xpf "$archive" -C "$STORAGE" --no-same-owner
+      tar --zstd -tf "$archive" >"$list_file"
       ;;
     *)
-      tar -xpf "$archive" -C "$STORAGE" --no-same-owner
+      tar -tf "$archive" >"$list_file"
       ;;
   esac
+  while IFS= read -r member || [ -n "$member" ]; do
+    m="$member"
+    while :; do
+      case "$m" in
+        ./*) m="${m#./}" ;;
+        *) break ;;
+      esac
+    done
+    case "$m" in
+      ""|.|/) continue ;;
+    esac
+    case "/$m" in
+      */../*|*/..)
+        log "ERROR: unsafe archive member path: $member"
+        rm -rf "$stage" "$list_file"
+        exit 1
+        ;;
+    esac
+    case "$member" in
+      /*|\\*|*\\*|[A-Za-z]:*)
+        log "ERROR: unsafe archive member path: $member"
+        rm -rf "$stage" "$list_file"
+        exit 1
+        ;;
+    esac
+  done <"$list_file"
+  case "$archive" in
+    *.tar.zst)
+      if tar --zstd -tvf "$archive" | awk '$1 ~ /^[lh]/ { bad=1 } END { exit bad }'; then
+        :
+      else
+        log "ERROR: archive contains symlink or hardlink members; refusing to extract."
+        rm -rf "$stage" "$list_file"
+        exit 1
+      fi
+      ;;
+    *.tar|*.tar.gz|*.tgz)
+      if tar -tvf "$archive" | awk '$1 ~ /^[lh]/ { bad=1 } END { exit bad }'; then
+        :
+      else
+        log "ERROR: archive contains symlink or hardlink members; refusing to extract."
+        rm -rf "$stage" "$list_file"
+        exit 1
+      fi
+      ;;
+  esac
+  log "Extracting $archive into staging, then moving disk images into win11-storage/"
+  case "$archive" in
+    *.zip)
+      unzip -o -q "$archive" -d "$stage"
+      ;;
+    *.7z)
+      7z x -y -o"$stage" "$archive" >/dev/null
+      ;;
+    *.tar.gz|*.tgz)
+      tar -xzpf "$archive" -C "$stage" --no-same-owner
+      ;;
+    *.tar.zst)
+      tar --zstd -xpf "$archive" -C "$stage" --no-same-owner
+      ;;
+    *)
+      tar -xpf "$archive" -C "$stage" --no-same-owner
+      ;;
+  esac
+  while IFS= read -r -d '' img; do
+    mv "$img" "$STORAGE/"
+    found=1
+  done < <(find "$stage" -type f \( -name '*.img' -o -name '*.qcow2' \) -print0)
+  rm -rf "$stage" "$list_file"
+  if [ "$found" != "1" ]; then
+    log "ERROR: archive contains no disk image (*.img/*.qcow2)."
+    exit 1
+  fi
 }
 
 decrypt_archive() {
@@ -76,7 +145,7 @@ case "$SNAPSHOT" in
     : "${GITHUB_REPOSITORY:?GITHUB_REPOSITORY is required to download a release snapshot}"
     if [ "$SNAPSHOT" = "auto" ]; then
       log "Auto snapshot: looking for the latest snapshot release in $GITHUB_REPOSITORY..."
-      CANDIDATES="$(curl -fsSL -H "Authorization: Bearer $GITHUB_TOKEN" \
+      CANDIDATES="$(curl -fsSL --proto '=https' --proto-redir '=https' -H "Authorization: Bearer $GITHUB_TOKEN" \
         -H "Accept: application/vnd.github+json" \
         "https://api.github.com/repos/${GITHUB_REPOSITORY}/releases?per_page=100" 2>/dev/null || true)"
       if [ -z "$CANDIDATES" ]; then
@@ -98,7 +167,7 @@ case "$SNAPSHOT" in
       [ "$TAG" = "$SNAPSHOT" ] && TAG="${DOCKUR_SNAPSHOT_TAG:-win11-snapshot-v1}"
       [ -n "$TAG" ] || TAG="win11-snapshot-v1"
       log "Fetching snapshot release '$TAG' from $GITHUB_REPOSITORY..."
-      REL_JSON="$(curl -fsSL -H "Authorization: Bearer $GITHUB_TOKEN" \
+      REL_JSON="$(curl -fsSL --proto '=https' --proto-redir '=https' -H "Authorization: Bearer $GITHUB_TOKEN" \
         -H "Accept: application/vnd.github+json" \
         "https://api.github.com/repos/${GITHUB_REPOSITORY}/releases/tags/${TAG}")"
     fi
@@ -114,11 +183,11 @@ case "$SNAPSHOT" in
         url="$(printf '%s' "$REL_JSON" | jq -r --arg n "$name" \
           '.assets[] | select(.name==$n) | .browser_download_url')"
         log "Downloading $name..."
-        curl -fsSL -H "Authorization: Bearer $GITHUB_TOKEN" -o "$WORK/$name" "$url" || return 1
+        curl -fsSL --proto '=https' --proto-redir '=https' -H "Authorization: Bearer $GITHUB_TOKEN" -o "$WORK/$name" "$url" || return 1
         cat "$WORK/$name" >>"$WORK/$outname" || return 1
       done
       if printf '%s' "$REL_JSON" | jq -e --arg n "$sha_name" '.assets[] | select(.name==$n)' >/dev/null; then
-        curl -fsSL -H "Authorization: Bearer $GITHUB_TOKEN" -o "$WORK/$sha_name" \
+        curl -fsSL --proto '=https' --proto-redir '=https' -H "Authorization: Bearer $GITHUB_TOKEN" -o "$WORK/$sha_name" \
           "$(printf '%s' "$REL_JSON" | jq -r --arg n "$sha_name" \
             '.assets[] | select(.name==$n) | .browser_download_url')" || return 1
         (cd "$WORK" && sha256sum -c "$sha_name") || return 1
@@ -144,11 +213,11 @@ case "$SNAPSHOT" in
     fi
     ;;
 
-  http://*|https://*)
+  https://*)
     log "Downloading snapshot archive from URL..."
     fname="$(basename "${SNAPSHOT%%\?*}")"
     [ -n "$fname" ] || fname="snapshot.archive"
-    curl -fsSL "$SNAPSHOT" -o "$WORK/$fname"
+    curl -fsSL --proto '=https' --proto-redir '=https' "$SNAPSHOT" -o "$WORK/$fname"
     case "$fname" in
       *.enc)
         [ -n "${SNAPSHOT_KEY:-}" ] || [ "${#RDP_PASSWORD}" -ge 8 ] \

@@ -28,6 +28,11 @@ else
 fi
 : "${GITHUB_REPOSITORY:?GITHUB_REPOSITORY is required}"
 
+if [ ! -f "$GITHUB_WORKSPACE/.setup-ready" ]; then
+  log "Setup did not complete successfully in this run; skipping snapshot capture."
+  exit 0
+fi
+
 docker stop --time 30 kaito-win11 >/dev/null 2>&1 || true
 
 if ! compgen -G "$STORAGE/*.img" >/dev/null && ! compgen -G "$STORAGE/*.qcow2" >/dev/null; then

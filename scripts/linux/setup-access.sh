@@ -70,18 +70,8 @@ install_bore() {
       && tar -xzf "$WORK/bore.tar.gz" -C "$WORK" && [ -x "$BIN" ]; then
     return 0
   fi
-  log "WARN: pinned bore download failed; trying latest release asset..."
-  url="$(curl -fsSL https://api.github.com/repos/ekzhang/bore/releases/latest 2>/dev/null \
-    | grep -o '"browser_download_url": *"[^"]*x86_64[^"]*linux[^"]*\.tar\.gz"' \
-    | head -n1 | cut -d'"' -f4 || true)"
-  if [ -n "$url" ] && curl -fsSL "$url" -o "$WORK/bore.tar.gz" \
-      && tar -xzf "$WORK/bore.tar.gz" -C "$WORK" && [ -x "$BIN" ]; then
-    return 0
-  fi
-  log "WARN: release download failed; falling back to cargo install bore-cli (slow)..."
-  cargo install bore-cli || return 1
-  BIN="$(find "$HOME/.cargo/bin" -name bore -type f | head -n1)"
-  [ -n "$BIN" ] && [ -x "$BIN" ]
+  log "ERROR: pinned bore download failed; refusing unpinned fallback binaries."
+  return 1
 }
 
 bore_probe() {

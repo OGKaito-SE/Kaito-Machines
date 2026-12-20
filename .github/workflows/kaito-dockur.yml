@@ -130,29 +130,6 @@ jobs:
     name: RDP Session (windows-11-dockur)
     runs-on: ubuntu-latest
     timeout-minutes: 360
-    env:
-      DUR: ${{ inputs.duration_minutes || '350' }}
-      VM_HOSTNAME: ${{ inputs.hostname || 'kaitodockur' }}
-      RDP_USER: ${{ inputs.rdp_user || 'kaito' }}
-      RDP_PASSWORD: ${{ secrets.RDP_PASSWORD }}
-      WINDOWS_PRODUCT_KEY: ${{ secrets.WINDOWS_PRODUCT_KEY }}
-      ACCESS: ${{ inputs.access || 'tailscale' }}
-      TAILSCALE_AUTH_KEY: ${{ secrets.TAILSCALE_AUTH_KEY }}
-      AUTO_EXTEND: ${{ (inputs.auto_extend == 'yes' || inputs.auto_extend == 'true' || inputs.auto_extend == '1') && 'yes' || 'no' }}
-      WIN11_VERSION: ${{ inputs.win11_version || '11' }}
-      DOCKUR_RAM: ${{ inputs.dockur_ram || '8G' }}
-      DOCKUR_CORES: ${{ inputs.dockur_cores || '4' }}
-      DOCKUR_DISK: ${{ inputs.dockur_disk || '64G' }}
-      CUSTOM_WALLPAPER: ${{ (inputs.custom_wallpaper == 'no' || inputs.custom_wallpaper == 'false' || inputs.custom_wallpaper == '0') && 'no' || 'yes' }}
-      DEV_TOOLS: ${{ (inputs.dev_tools == 'basic' || inputs.dev_tools == 'true' || inputs.dev_tools == '1') && 'basic' || 'none' }}
-      DOCKUR_SNAPSHOT: ${{ inputs.dockur_snapshot }}
-      DOCKUR_SNAPSHOT_TAG: ${{ inputs.dockur_snapshot_tag || 'win11-snapshot-v1' }}
-      DOCKUR_CAPTURE_SNAPSHOT: ${{ (inputs.dockur_capture_snapshot == 'no' || inputs.dockur_capture_snapshot == 'false' || inputs.dockur_capture_snapshot == '0') && 'no' || 'yes' }}
-      PUBLIC_PORT: ${{ inputs.public_port || '' }}
-      NGROK_AUTH_TOKEN: ${{ secrets.NGROK_AUTH_TOKEN }}
-      SNAPSHOT_KEY: ${{ secrets.SNAPSHOT_KEY }}
-      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
     steps:
       - name: Record job start time
         shell: bash
@@ -160,9 +137,18 @@ jobs:
 
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Preflight secret check (fail fast, before install)
         shell: bash
+        env:
+          RDP_PASSWORD: ${{ secrets.RDP_PASSWORD }}
+          SNAPSHOT_KEY: ${{ secrets.SNAPSHOT_KEY }}
+          TAILSCALE_AUTH_KEY: ${{ secrets.TAILSCALE_AUTH_KEY }}
+          NGROK_AUTH_TOKEN: ${{ secrets.NGROK_AUTH_TOKEN }}
+          WINDOWS_PRODUCT_KEY: ${{ secrets.WINDOWS_PRODUCT_KEY }}
+          ACCESS: ${{ inputs.access || 'tailscale' }}
         run: bash scripts/linux/preflight-check.sh
 
       - name: Clean old runs
@@ -176,15 +162,38 @@ jobs:
         if: ${{ inputs.dockur_snapshot != '' }}
         shell: bash
         timeout-minutes: 120
+        env:
+          DOCKUR_SNAPSHOT: ${{ inputs.dockur_snapshot }}
+          DOCKUR_SNAPSHOT_TAG: ${{ inputs.dockur_snapshot_tag || 'win11-snapshot-v1' }}
+          SNAPSHOT_KEY: ${{ secrets.SNAPSHOT_KEY }}
+          RDP_PASSWORD: ${{ secrets.RDP_PASSWORD }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: bash scripts/linux/restore-snapshot.sh
 
       - name: Setup Windows 11 Dockur (first boot installs Windows)
         shell: bash
         timeout-minutes: 240
+        env:
+          WIN11_VERSION: ${{ inputs.win11_version || '11' }}
+          DOCKUR_RAM: ${{ inputs.dockur_ram || '8G' }}
+          DOCKUR_CORES: ${{ inputs.dockur_cores || '4' }}
+          DOCKUR_DISK: ${{ inputs.dockur_disk || '64G' }}
+          CUSTOM_WALLPAPER: ${{ (inputs.custom_wallpaper == 'no' || inputs.custom_wallpaper == 'false' || inputs.custom_wallpaper == '0') && 'no' || 'yes' }}
+          DEV_TOOLS: ${{ (inputs.dev_tools == 'basic' || inputs.dev_tools == 'true' || inputs.dev_tools == '1') && 'basic' || 'none' }}
+          RDP_USER: ${{ inputs.rdp_user || 'kaito' }}
+          RDP_PASSWORD: ${{ secrets.RDP_PASSWORD }}
+          WINDOWS_PRODUCT_KEY: ${{ secrets.WINDOWS_PRODUCT_KEY }}
         run: bash scripts/linux/setup-win11-dockur.sh
 
       - name: Setup Linux access (Tailscale / Bore / Ngrok)
         shell: bash
+        env:
+          ACCESS: ${{ inputs.access || 'tailscale' }}
+          VM_HOSTNAME: ${{ inputs.hostname || 'kaitodockur' }}
+          RDP_USER: ${{ inputs.rdp_user || 'kaito' }}
+          PUBLIC_PORT: ${{ inputs.public_port || '' }}
+          TAILSCALE_AUTH_KEY: ${{ secrets.TAILSCALE_AUTH_KEY }}
+          NGROK_AUTH_TOKEN: ${{ secrets.NGROK_AUTH_TOKEN }}
         run: bash scripts/linux/setup-access.sh
 
       - name: Publish ready-to-use status (after all setup is done)
@@ -196,6 +205,9 @@ jobs:
 
       - name: Keep the Dockur session alive
         shell: bash
+        env:
+          DUR: ${{ inputs.duration_minutes || '350' }}
+          DOCKUR_CAPTURE_SNAPSHOT: ${{ (inputs.dockur_capture_snapshot == 'no' || inputs.dockur_capture_snapshot == 'false' || inputs.dockur_capture_snapshot == '0') && 'no' || 'yes' }}
         run: bash scripts/linux/keepalive.sh
 
       - name: Stop Windows 11 container
@@ -211,6 +223,9 @@ jobs:
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SNAPSHOT_KEY: ${{ secrets.SNAPSHOT_KEY }}
+          RDP_PASSWORD: ${{ secrets.RDP_PASSWORD }}
+          DOCKUR_SNAPSHOT_TAG: ${{ inputs.dockur_snapshot_tag || 'win11-snapshot-v1' }}
         run: bash scripts/linux/capture-snapshot.sh
 
       - name: Prune old snapshot releases (keep newest 3)
@@ -219,6 +234,7 @@ jobs:
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DOCKUR_SNAPSHOT_TAG: ${{ inputs.dockur_snapshot_tag || 'win11-snapshot-v1' }}
         run: |
           if [ -f .snapshot-captured ]; then
             bash scripts/linux/prune-snapshots.sh
@@ -241,6 +257,21 @@ jobs:
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DUR: ${{ inputs.duration_minutes || '350' }}
+          VM_HOSTNAME: ${{ inputs.hostname || 'kaitodockur' }}
+          RDP_USER: ${{ inputs.rdp_user || 'kaito' }}
+          ACCESS: ${{ inputs.access || 'tailscale' }}
+          WIN11_VERSION: ${{ inputs.win11_version || '11' }}
+          DOCKUR_RAM: ${{ inputs.dockur_ram || '8G' }}
+          DOCKUR_CORES: ${{ inputs.dockur_cores || '4' }}
+          DOCKUR_DISK: ${{ inputs.dockur_disk || '64G' }}
+          CUSTOM_WALLPAPER: ${{ (inputs.custom_wallpaper == 'no' || inputs.custom_wallpaper == 'false' || inputs.custom_wallpaper == '0') && 'no' || 'yes' }}
+          DEV_TOOLS: ${{ (inputs.dev_tools == 'basic' || inputs.dev_tools == 'true' || inputs.dev_tools == '1') && 'basic' || 'none' }}
+          DOCKUR_SNAPSHOT: ${{ inputs.dockur_snapshot }}
+          DOCKUR_SNAPSHOT_TAG: ${{ inputs.dockur_snapshot_tag || 'win11-snapshot-v1' }}
+          DOCKUR_CAPTURE_SNAPSHOT: ${{ (inputs.dockur_capture_snapshot == 'no' || inputs.dockur_capture_snapshot == 'false' || inputs.dockur_capture_snapshot == '0') && 'no' || 'yes' }}
+          PUBLIC_PORT: ${{ inputs.public_port || '' }}
+          AUTO_EXTEND: ${{ (inputs.auto_extend == 'yes' || inputs.auto_extend == 'true' || inputs.auto_extend == '1') && 'yes' || 'no' }}
         run: |
           OWNER="${GITHUB_REPOSITORY%%/*}"
           ALLOW=1

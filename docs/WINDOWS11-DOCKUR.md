@@ -101,8 +101,8 @@ skips that. It boots a disk saved from an earlier run.
   and marked inactive when the session ends. Old runs are cleaned up.
 - **Downloads:** Bore, Ngrok, and Tailscale files are pinned and hash-checked
   (SHA-256) before use.
-- **Speed:** `/dev/kvm` is used if the runner has it. If not, Docker runs
-  with more access and a warning is shown.
+- **Speed:** `/dev/kvm` is used if the runner has it. If not, setup stops
+  with an error. It no longer falls back to privileged mode.
 
 ## Files
 

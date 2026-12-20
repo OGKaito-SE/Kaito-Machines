@@ -17,10 +17,20 @@ mkdir -p /tmp/kaito
 [ "${#password}" -ge 8 ] || kaito_die "MAC_PASSWORD must be at least 8 characters." "MAC_PASSWORD minimal 8 karakter."
 if ! printf '%s' "$user" | grep -Eq '^[a-z_][a-z0-9_-]{0,30}$'; then
   kaito_die \
-    "Invalid username '$user' (lowercase letters, digits, _ or -, must start with a letter)." \
-    "Username '$user' tidak valid (huruf kecil, angka, _ atau -, harus diawali huruf)."
+    "Invalid username '$user' (lowercase letters, digits, _ or -, must start with a lowercase letter or _)." \
+    "Username '$user' tidak valid (huruf kecil, angka, _ atau -, harus diawali huruf kecil atau _)."
 fi
+case "$user" in
+  root|nobody|daemon|bin|sys|sync|games|man|lp|mail|www|_*)
+    kaito_die \
+      "Refusing to use reserved/system username '$user'." \
+      "Menolak memakai nama pengguna sistem '$user'."
+    ;;
+esac
 kaito_mask "$password"
+if [ "$vnc_legacy" = true ]; then
+  kaito_mask "${password:0:8}"
+fi
 
 create_user_dscl() {
   local uid last
@@ -38,11 +48,17 @@ create_user_dscl() {
 }
 
 if id -u "$user" >/dev/null 2>&1; then
+  existing_uid="$(id -u "$user")"
+  if [ "$existing_uid" -lt 500 ]; then
+    kaito_die \
+      "Refusing to reset the password of system account '$user' (uid $existing_uid)." \
+      "Menolak mengatur ulang sandi akun sistem '$user' (uid $existing_uid)."
+  fi
   sudo dscl . -passwd "/Users/$user" "$password" \
     || kaito_die "Could not set the password of '$user'." "Gagal mengatur password '$user'."
   kaito_info "User '$user' already exists - password updated" "User '$user' sudah ada - password diperbarui"
 else
-  if sudo sysadminctl -addUser "$user" -fullName "Kaito" -password "$password" -admin 2>&1 | sudo tee /tmp/kaito/sysadminctl.log >/dev/null && id -u "$user" >/dev/null 2>&1; then
+  if printf '%s\n%s\n' "$password" "$password" | sudo sysadminctl -addUser "$user" -fullName "Kaito" -interactive -admin 2>&1 | sudo tee /tmp/kaito/sysadminctl.log >/dev/null && id -u "$user" >/dev/null 2>&1; then
     kaito_info "User '$user' created" "User '$user' berhasil dibuat"
   else
     kaito_warn "sysadminctl could not create '$user' (see /tmp/kaito/sysadminctl.log) - trying dscl" "sysadminctl gagal membuat '$user' (lihat /tmp/kaito/sysadminctl.log) - mencoba dscl"
@@ -55,7 +71,7 @@ if dscl . -read /Groups/com.apple.access_ssh >/dev/null 2>&1; then
   sudo dseditgroup -o edit -a "$user" -t user com.apple.access_ssh >/dev/null 2>&1 || true
 fi
 
-if dscl . -authonly "$user" "$password" >/dev/null 2>&1; then
+if printf '%s\n' "$password" | dscl . -authonly "$user" >/dev/null 2>&1; then
   kaito_info "Password check for '$user': OK" "Pemeriksaan password '$user': OK"
 else
   kaito_warn "Password check for '$user' FAILED - the account may reject logins" "Pemeriksaan password '$user' GAGAL - akun mungkin menolak login"
@@ -89,7 +105,7 @@ fi
 if [ "$desktop" = true ]; then
   if [ -x "$KICKSTART" ]; then
     sudo "$KICKSTART" -activate -configure -access -on -privs -all -restart -agent 2>&1 | sudo tee /tmp/kaito/kickstart.log >/dev/null || true
-    sudo "$KICKSTART" -configure -allowAccessFor -allUsers 2>&1 | sudo tee -a /tmp/kaito/kickstart.log >/dev/null || true
+    sudo "$KICKSTART" -configure -allowAccessFor -users "$user" 2>&1 | sudo tee -a /tmp/kaito/kickstart.log >/dev/null || true
     sudo "$KICKSTART" -configure -clientopts -setmenuextra -menuextra yes 2>&1 | sudo tee -a /tmp/kaito/kickstart.log >/dev/null || true
     if [ "$vnc_legacy" = true ]; then
       sudo "$KICKSTART" -configure -clientopts -setvnclegacy -vnclegacy yes -clientopts -setvncpw -vncpw "${password:0:8}" 2>&1 | sudo tee -a /tmp/kaito/kickstart.log >/dev/null || true
@@ -110,6 +126,5 @@ if [ "$desktop" = true ]; then
 fi
 
 sudo pmset -a sleep 0 displaysleep 0 disksleep 0 >/dev/null 2>&1 || true
-sudo /usr/libexec/ApplicationFirewall/socketfilterfw --setglobalstate off >/dev/null 2>&1 || true
 
 kaito_info "Access is ready for '$user'" "Akses siap untuk '$user'"

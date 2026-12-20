@@ -65,8 +65,8 @@ if [ -e /dev/kvm ]; then
   DEVICE_ARGS+=(--device=/dev/kvm)
   log "KVM device present: /dev/kvm"
 else
-  log "WARN: /dev/kvm not found; falling back to privileged mode (may be slower)."
-  DEVICE_ARGS+=(--privileged)
+  log "ERROR: /dev/kvm not found on this runner; refusing to fall back to privileged mode."
+  exit 1
 fi
 if [ -e /dev/net/tun ]; then
   DEVICE_ARGS+=(--device=/dev/net/tun)
@@ -127,7 +127,7 @@ log "Starting Windows $VERSION container (user=$USERNAME ram=$RAM_SIZE cores=$CP
 # shellcheck disable=SC2068
 docker run -d --name kaito-win11 --restart unless-stopped \
   --env-file "$ENV_FILE" \
-  -p 3389:3389/tcp -p 3389:3389/udp -p 8006:8006 \
+  -p 127.0.0.1:3389:3389/tcp -p 127.0.0.1:3389:3389/udp -p 127.0.0.1:8006:8006 \
   --cap-add NET_ADMIN \
   ${DEVICE_ARGS[@]+"${DEVICE_ARGS[@]}"} \
   -v "$GITHUB_WORKSPACE/win11-storage:/storage" \
@@ -164,6 +164,7 @@ while :; do
         fi
       } >>"$GITHUB_STEP_SUMMARY"
     fi
+    : >"$GITHUB_WORKSPACE/.setup-ready"
     exit 0
   fi
 
