@@ -3,7 +3,7 @@ set -uo pipefail
 
 export GH_TOKEN="${GH_TOKEN:-${GITHUB_TOKEN:-}}"
 REPO="${GITHUB_REPOSITORY:?GITHUB_REPOSITORY is required}"
-WF="kaito-dockur.yml"
+WF="kaito-windows.yml"
 KEEP="${KEEP_RUNS:-5}"
 MAX_DELETE="${CLEANUP_MAX:-3}"
 case "$KEEP" in ''|*[!0-9]*) KEEP=5 ;; esac

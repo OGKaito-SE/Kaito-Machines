@@ -72,7 +72,7 @@ All options: see [docs/WINDOWS11-DOCKUR.md](docs/WINDOWS11-DOCKUR.md).
 
 ## 📂 Files
 
-- `.github/workflows/kaito-dockur.yml` — Windows run workflow (schema 10)
+- `.github/workflows/kaito-windows.yml` — Windows run workflow (schema 10)
 - `.github/workflows/kaito-macos.yml` — macOS run workflow
 - `scripts/linux/` — Windows setup, access, snapshot, and session scripts
 - `scripts/macos/` — macOS setup, access, and session scripts

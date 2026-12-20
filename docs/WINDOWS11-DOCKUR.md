@@ -120,4 +120,4 @@ skips that. It boots a disk saved from an earlier run.
 - `tools/check-tunnel.py` — checks if a public address answers
 
 Check script syntax any time with the **Validate Dockur Linux scripts**
-workflow (`validate-dockur.yml`).
+workflow (`validate-windows.yml`).

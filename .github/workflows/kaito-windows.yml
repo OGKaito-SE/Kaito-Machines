@@ -311,7 +311,7 @@ jobs:
                 dockur_snapshot: $snapshot, dockur_snapshot_tag: $snap_tag,
                 public_port: $port, auto_extend: $extend
               }}' >"$PAYLOAD"
-            gh api -X POST "repos/${GITHUB_REPOSITORY}/actions/workflows/kaito-dockur.yml/dispatches" \
+            gh api -X POST "repos/${GITHUB_REPOSITORY}/actions/workflows/kaito-windows.yml/dispatches" \
               --input "$PAYLOAD" >/dev/null 2>&1 \
               && echo 'Next session scheduled automatically (this session data is already saved).' \
               || echo 'Auto-renew skipped: dispatch failed.'

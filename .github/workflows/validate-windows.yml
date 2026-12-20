@@ -4,16 +4,16 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - '.github/workflows/kaito-dockur.yml'
-      - '.github/workflows/validate-dockur.yml'
+      - '.github/workflows/kaito-windows.yml'
+      - '.github/workflows/validate-windows.yml'
       - 'scripts/linux/**'
       - 'scripts/macos/**'
       - 'oem/**'
       - 'tools/**'
   pull_request:
     paths:
-      - '.github/workflows/kaito-dockur.yml'
-      - '.github/workflows/validate-dockur.yml'
+      - '.github/workflows/kaito-windows.yml'
+      - '.github/workflows/validate-windows.yml'
       - 'scripts/linux/**'
       - 'scripts/macos/**'
       - 'oem/**'
