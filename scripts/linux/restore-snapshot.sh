@@ -145,7 +145,7 @@ case "$SNAPSHOT" in
     : "${GITHUB_REPOSITORY:?GITHUB_REPOSITORY is required to download a release snapshot}"
     if [ "$SNAPSHOT" = "auto" ]; then
       log "Auto snapshot: looking for the latest snapshot release in $GITHUB_REPOSITORY..."
-      CANDIDATES="$(curl -fsSL --proto '=https' --proto-redir '=https' -H "Authorization: Bearer $GITHUB_TOKEN" \
+      CANDIDATES="$(curl -fsSL --proto '=https' --tlsv1.2 --proto-redir '=https' -H "Authorization: Bearer $GITHUB_TOKEN" \
         -H "Accept: application/vnd.github+json" \
         "https://api.github.com/repos/${GITHUB_REPOSITORY}/releases?per_page=100" 2>/dev/null || true)"
       if [ -z "$CANDIDATES" ]; then
@@ -167,7 +167,7 @@ case "$SNAPSHOT" in
       [ "$TAG" = "$SNAPSHOT" ] && TAG="${DOCKUR_SNAPSHOT_TAG:-win11-snapshot-v1}"
       [ -n "$TAG" ] || TAG="win11-snapshot-v1"
       log "Fetching snapshot release '$TAG' from $GITHUB_REPOSITORY..."
-      REL_JSON="$(curl -fsSL --proto '=https' --proto-redir '=https' -H "Authorization: Bearer $GITHUB_TOKEN" \
+      REL_JSON="$(curl -fsSL --proto '=https' --tlsv1.2 --proto-redir '=https' -H "Authorization: Bearer $GITHUB_TOKEN" \
         -H "Accept: application/vnd.github+json" \
         "https://api.github.com/repos/${GITHUB_REPOSITORY}/releases/tags/${TAG}")"
     fi
@@ -183,11 +183,11 @@ case "$SNAPSHOT" in
         url="$(printf '%s' "$REL_JSON" | jq -r --arg n "$name" \
           '.assets[] | select(.name==$n) | .browser_download_url')"
         log "Downloading $name..."
-        curl -fsSL --proto '=https' --proto-redir '=https' -H "Authorization: Bearer $GITHUB_TOKEN" -o "$WORK/$name" "$url" || return 1
+        curl -fsSL --proto '=https' --tlsv1.2 --proto-redir '=https' -H "Authorization: Bearer $GITHUB_TOKEN" -o "$WORK/$name" "$url" || return 1
         cat "$WORK/$name" >>"$WORK/$outname" || return 1
       done
       if printf '%s' "$REL_JSON" | jq -e --arg n "$sha_name" '.assets[] | select(.name==$n)' >/dev/null; then
-        curl -fsSL --proto '=https' --proto-redir '=https' -H "Authorization: Bearer $GITHUB_TOKEN" -o "$WORK/$sha_name" \
+        curl -fsSL --proto '=https' --tlsv1.2 --proto-redir '=https' -H "Authorization: Bearer $GITHUB_TOKEN" -o "$WORK/$sha_name" \
           "$(printf '%s' "$REL_JSON" | jq -r --arg n "$sha_name" \
             '.assets[] | select(.name==$n) | .browser_download_url')" || return 1
         (cd "$WORK" && sha256sum -c "$sha_name") || return 1
@@ -217,7 +217,7 @@ case "$SNAPSHOT" in
     log "Downloading snapshot archive from URL..."
     fname="$(basename "${SNAPSHOT%%\?*}")"
     [ -n "$fname" ] || fname="snapshot.archive"
-    curl -fsSL --proto '=https' --proto-redir '=https' "$SNAPSHOT" -o "$WORK/$fname"
+    curl -fsSL --proto '=https' --tlsv1.2 --proto-redir '=https' "$SNAPSHOT" -o "$WORK/$fname"
     case "$fname" in
       *.enc)
         [ -n "${SNAPSHOT_KEY:-}" ] || [ "${#RDP_PASSWORD}" -ge 8 ] \

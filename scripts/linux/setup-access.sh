@@ -65,7 +65,7 @@ install_bore() {
   local url="https://github.com/ekzhang/bore/releases/download/v0.6.0/bore-v0.6.0-x86_64-unknown-linux-musl.tar.gz"
   local bore_sha256="e484d1e3acba77169b773f31a5bfb34192d4b660f44a094a658a2522cd2270f7"
   log "Downloading bore v0.6.0 (pinned x86_64-linux-musl, SHA256 verified)..."
-  if curl -fsSL --retry 3 "$url" -o "$WORK/bore.tar.gz" \
+  if curl -fsSL --proto '=https' --tlsv1.2 --retry 3 "$url" -o "$WORK/bore.tar.gz" \
       && printf '%s  %s\n' "$bore_sha256" "$WORK/bore.tar.gz" | sha256sum -c - >/dev/null 2>&1 \
       && tar -xzf "$WORK/bore.tar.gz" -C "$WORK" && [ -x "$BIN" ]; then
     return 0
@@ -143,7 +143,7 @@ case "$MODE" in
       TAILSCALE_VERSION="1.106.6"
       TAILSCALE_SHA256="c5913f5e0ffe507759df6bdc318c6668b808dd798dd48ccdb085403c3b702eb7"
       log "Installing Tailscale $TAILSCALE_VERSION (pinned static tarball, SHA256 verified)..."
-      if ! curl -fsSL --retry 3 "https://pkgs.tailscale.com/stable/tailscale_${TAILSCALE_VERSION}_amd64.tgz" -o "$WORK/tailscale.tgz"; then
+      if ! curl -fsSL --proto '=https' --tlsv1.2 --retry 3 "https://pkgs.tailscale.com/stable/tailscale_${TAILSCALE_VERSION}_amd64.tgz" -o "$WORK/tailscale.tgz"; then
         fallback_to_ngrok_or_exit "Tailscale download failed"
       fi
       printf '%s  %s\n' "$TAILSCALE_SHA256" "$WORK/tailscale.tgz" | sha256sum -c - >/dev/null \
@@ -165,10 +165,16 @@ case "$MODE" in
     HN="${VM_HOSTNAME:-kaitodockur}"
     HN="$(printf '%s' "$HN" | tr -cd 'A-Za-z0-9-' | cut -c1-60)"
     [ -n "$HN" ] || HN="kaitodockur"
-    if ! sudo tailscale up --auth-key="$TAILSCALE_AUTH_KEY" --hostname="$HN" \
+    TS_KEY_FILE="$WORK/tailscale-auth.key"
+    umask 077
+    printf '%s' "$TAILSCALE_AUTH_KEY" >"$TS_KEY_FILE"
+    chmod 600 "$TS_KEY_FILE"
+    if ! sudo tailscale up --auth-key="file:$TS_KEY_FILE" --hostname="$HN" \
       --accept-dns=false --accept-routes=false --timeout=90s; then
+      rm -f "$TS_KEY_FILE"
       fallback_to_ngrok_or_exit "tailscale up failed"
     fi
+    rm -f "$TS_KEY_FILE"
     IP=""
     for _ in $(seq 1 30); do
       IP="$(tailscale ip -4 2>/dev/null | head -n1 || true)"
@@ -204,14 +210,13 @@ case "$MODE" in
     BIN="$WORK/ngrok"
     if [ ! -x "$BIN" ]; then
       NGROK_SHA256="cdbf5c546bab1fd53cfe7444e6e58784ea5247d489ee3c1f57da18c3dcf69836"
-      curl -fsSL --retry 3 https://bin.equinox.io/c/bNyj1mQVY4c/ngrok-v3-stable-linux-amd64.tgz \
+      curl -fsSL --proto '=https' --tlsv1.2 --retry 3 https://bin.equinox.io/c/bNyj1mQVY4c/ngrok-v3-stable-linux-amd64.tgz \
         -o "$WORK/ngrok.tgz"
       printf '%s  %s\n' "$NGROK_SHA256" "$WORK/ngrok.tgz" | sha256sum -c - >/dev/null \
         || { log "ERROR: ngrok download SHA256 mismatch (stable channel changed?); refusing to run an unverified binary."; exit 1; }
       tar -xzf "$WORK/ngrok.tgz" -C "$WORK"
     fi
-    "$BIN" config add-authtoken "$NGROK_AUTH_TOKEN" >/dev/null
-    nohup "$BIN" tcp "$LOCAL_PORT" >"$WORK/ngrok.log" 2>&1 &
+    nohup env NGROK_AUTHTOKEN="$NGROK_AUTH_TOKEN" "$BIN" tcp "$LOCAL_PORT" >"$WORK/ngrok.log" 2>&1 &
     echo $! >"$WORK/ngrok.pid"
     ADDR=""
     for _ in $(seq 1 60); do

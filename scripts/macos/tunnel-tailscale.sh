@@ -26,9 +26,15 @@ done
 name="${KAITO_TS_HOSTNAME:-}"
 [ -n "$name" ] || name="kaito-mac-${GITHUB_RUN_ID:-local}"
 
-if ! sudo tailscale up --authkey="$key" --hostname="$name" --accept-dns=false --reset; then
+mkdir -p /tmp/kaito
+key_file="$(mktemp /tmp/kaito/ts-auth.XXXXXX)"
+chmod 600 "$key_file"
+printf '%s' "$key" >"$key_file"
+if ! sudo tailscale up --authkey="file:$key_file" --hostname="$name" --accept-dns=false --reset; then
+  rm -f "$key_file"
   kaito_die "tailscale up failed - check the auth key (see /tmp/kaito/tailscaled.log)." "tailscale up gagal - periksa auth key (lihat /tmp/kaito/tailscaled.log)."
 fi
+rm -f "$key_file"
 
 ip=''
 for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do

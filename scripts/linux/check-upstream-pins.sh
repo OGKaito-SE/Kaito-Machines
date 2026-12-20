@@ -24,7 +24,7 @@ extract() { grep -oE "$2" "$1" 2>/dev/null | head -n1 || true; }
 check_hash_download() {
   local label="$1" url="$2" pinned="$3" outfile="$TMP/dl.bin" actual
   if [ -z "$url" ] || [ -z "$pinned" ]; then warn "$label: could not extract pinned url/sha from repo; skipping."; return; fi
-  if ! curl -fsSL --retry 2 --max-time 300 -o "$outfile" "$url"; then
+  if ! curl -fsSL --proto '=https' --tlsv1.2 --retry 2 --max-time 300 -o "$outfile" "$url"; then
     warn "$label: download failed ($url); skipping hash check."; return
   fi
   actual="$(sha256sum "$outfile" | awk '{print $1}')"
@@ -36,7 +36,7 @@ check_hash_download() {
 }
 
 PINNED_DOCKUR="$(extract scripts/linux/setup-win11-dockur.sh 'dockurr/windows@sha256:[a-f0-9]{64}' | sed 's/.*@//')"
-LATEST_DOCKUR="$(curl -fsSL --retry 2 --max-time 60 https://hub.docker.com/v2/repositories/dockurr/windows/tags/latest 2>/dev/null | jq -r '.digest // empty' | tr -d '\r' || true)"
+LATEST_DOCKUR="$(curl -fsSL --proto '=https' --tlsv1.2 --retry 2 --max-time 60 https://hub.docker.com/v2/repositories/dockurr/windows/tags/latest 2>/dev/null | jq -r '.digest // empty' | tr -d '\r' || true)"
 if [ -n "$PINNED_DOCKUR" ] && [ -n "$LATEST_DOCKUR" ]; then
   if [ "$PINNED_DOCKUR" != "$LATEST_DOCKUR" ]; then
     drift "dockurr/windows: pinned digest $PINNED_DOCKUR != latest $LATEST_DOCKUR (bump DOCKUR_IMAGE in setup-win11-dockur.sh after testing)"
@@ -60,7 +60,7 @@ TS_PINNED_SHA="$(extract scripts/linux/setup-access.sh 'TAILSCALE_SHA256="[a-f0-
 if [ -n "$TS_PINNED_VER" ]; then
   check_hash_download "Tailscale $TS_PINNED_VER tarball" \
     "https://pkgs.tailscale.com/stable/tailscale_${TS_PINNED_VER}_amd64.tgz" "$TS_PINNED_SHA"
-  TS_LATEST_VER="$(curl -fsSL --retry 2 --max-time 60 https://pkgs.tailscale.com/stable/ 2>/dev/null \
+  TS_LATEST_VER="$(curl -fsSL --proto '=https' --tlsv1.2 --retry 2 --max-time 60 https://pkgs.tailscale.com/stable/ 2>/dev/null \
     | grep -oE 'tailscale_[0-9]+\.[0-9]+\.[0-9]+_amd64\.tgz' | sed 's/tailscale_//; s/_amd64\.tgz//' | sort -t. -k1,1nr -k2,2nr -k3,3nr | head -n1 | tr -d '\r' || true)"
   if [ -n "$TS_LATEST_VER" ] && [ "$TS_LATEST_VER" != "$TS_PINNED_VER" ]; then
     drift "Tailscale: pinned $TS_PINNED_VER != latest $TS_LATEST_VER (bump TAILSCALE_VERSION/SHA256 in setup-access.sh)"
@@ -75,7 +75,7 @@ fi
 
 GIT_PINNED_FILE="$(extract oem/install-dev-tools.ps1 'Git-[0-9.]+-64-bit\.exe')"
 GIT_PINNED_VER="$(printf '%s' "$GIT_PINNED_FILE" | sed 's/Git-//; s/-64-bit\.exe//')"
-GIT_LATEST_TAG="$(curl -fsSL --retry 2 --max-time 60 https://api.github.com/repos/git-for-windows/git/releases/latest 2>/dev/null | jq -r '.tag_name // empty' | tr -d '\r' || true)"
+GIT_LATEST_TAG="$(curl -fsSL --proto '=https' --tlsv1.2 --retry 2 --max-time 60 https://api.github.com/repos/git-for-windows/git/releases/latest 2>/dev/null | jq -r '.tag_name // empty' | tr -d '\r' || true)"
 GIT_LATEST_VER="$(printf '%s' "$GIT_LATEST_TAG" | sed 's/^v//; s/\.windows\././')"
 if [ -n "$GIT_PINNED_VER" ] && [ -n "$GIT_LATEST_VER" ]; then
   if [ "$GIT_PINNED_VER" != "$GIT_LATEST_VER" ]; then
@@ -89,7 +89,7 @@ fi
 
 NODE_PINNED_FILE="$(extract oem/install-dev-tools.ps1 'node-v[0-9.]+-x64\.msi')"
 NODE_PINNED_VER="$(printf '%s' "$NODE_PINNED_FILE" | sed 's/node-//; s/-x64\.msi//')"
-NODE_LATEST_VER="$(curl -fsSL --retry 2 --max-time 60 https://nodejs.org/dist/index.json 2>/dev/null | jq -r '[.[] | select(.lts)][0].version // empty' | tr -d '\r' || true)"
+NODE_LATEST_VER="$(curl -fsSL --proto '=https' --tlsv1.2 --retry 2 --max-time 60 https://nodejs.org/dist/index.json 2>/dev/null | jq -r '[.[] | select(.lts)][0].version // empty' | tr -d '\r' || true)"
 if [ -n "$NODE_PINNED_VER" ] && [ -n "$NODE_LATEST_VER" ]; then
   if [ "$NODE_PINNED_VER" != "$NODE_LATEST_VER" ]; then
     drift "Node.js LTS: pinned $NODE_PINNED_VER != latest $NODE_LATEST_VER (bump pins in oem/install-dev-tools.ps1)"
@@ -103,10 +103,10 @@ fi
 PY_PINNED_FILE="$(extract oem/install-dev-tools.ps1 'python-[0-9.]+-amd64\.exe')"
 PY_PINNED_VER="$(printf '%s' "$PY_PINNED_FILE" | sed 's/python-//; s/-amd64\.exe//')"
 PY_LATEST_VER=""
-PY_CANDIDATES="$(curl -fsSL --retry 2 --max-time 60 https://www.python.org/ftp/python/ 2>/dev/null \
+PY_CANDIDATES="$(curl -fsSL --proto '=https' --tlsv1.2 --retry 2 --max-time 60 https://www.python.org/ftp/python/ 2>/dev/null \
   | grep -oE 'href="3\.[0-9]+\.[0-9]+/"' | sed 's/href="//; s/"$//; s:/$::' | sort -t. -k1,1nr -k2,2nr -k3,3nr | head -n 8 | tr -d '\r' || true)"
 for cand in $PY_CANDIDATES; do
-  code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 -I "https://www.python.org/ftp/python/$cand/python-$cand-amd64.exe" || true)"
+  code="$(curl -s -o /dev/null -w '%{http_code}' --proto '=https' --tlsv1.2 --max-time 30 -I "https://www.python.org/ftp/python/$cand/python-$cand-amd64.exe" || true)"
   if [ "$code" = "200" ]; then PY_LATEST_VER="$cand"; break; fi
 done
 if [ -n "$PY_PINNED_VER" ] && [ -n "$PY_LATEST_VER" ]; then

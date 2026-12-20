@@ -187,6 +187,7 @@ jobs:
 
       - name: Setup Linux access (Tailscale / Bore / Ngrok)
         shell: bash
+        timeout-minutes: 15
         env:
           ACCESS: ${{ inputs.access || 'tailscale' }}
           VM_HOSTNAME: ${{ inputs.hostname || 'kaitodockur' }}
@@ -198,6 +199,7 @@ jobs:
 
       - name: Publish ready-to-use status (after all setup is done)
         shell: bash
+        timeout-minutes: 5
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -231,6 +233,7 @@ jobs:
       - name: Prune old snapshot releases (keep newest 3)
         if: ${{ always() }}
         shell: bash
+        timeout-minutes: 10
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -245,6 +248,7 @@ jobs:
       - name: Publish inactive status (session ended)
         if: ${{ always() }}
         shell: bash
+        timeout-minutes: 5
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -254,6 +258,7 @@ jobs:
       - name: Relay next session (auto-renew without starting from zero)
         if: ${{ success() && (inputs.auto_extend == 'yes' || inputs.auto_extend == 'true' || inputs.auto_extend == '1') }}
         shell: bash
+        timeout-minutes: 5
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
