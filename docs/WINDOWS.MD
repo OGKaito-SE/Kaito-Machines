@@ -16,7 +16,7 @@ How Kaito-Machine runs Windows 11:
 | `hostname` | `kaitodockur` | Host name on your tailnet |
 | `rdp_user` | `kaito` | Windows user name |
 | `access` | `tailscale` | `tailscale`, `bore`, or `ngrok` |
-| `win11_version` | Windows 11 Pro | Windows 11 Pro, Windows 11 Enterprise (90-day evaluation), Windows 2022, or Windows 2025 |
+| `win11_version` | Windows 11 Pro | Windows 11 Pro, Windows 11 LTSC, Windows 11 Enterprise, Windows 10 Pro, Windows 10 LTSC, Windows 10 Enterprise, Windows 2022, or Windows 2025 |
 | `dockur_ram` | `8G` | RAM for Windows |
 | `dockur_cores` | `4` | CPU cores for Windows |
 | `dockur_disk` | `64G` | Disk size for Windows |
@@ -31,6 +31,7 @@ How Kaito-Machine runs Windows 11:
 The user name comes from `rdp_user`. The password comes from the
 `RDP_PASSWORD` secret. Both go to the container in a temp file that is
 deleted right after start. The password is never printed.
+The edition labels map to Dockur's documented `VERSION` identifiers internally.
 
 ## Secrets
 
@@ -91,11 +92,11 @@ skips that. It boots a disk saved from an earlier run.
 - **Dev tools:** with `dev_tools=basic` on a fresh install, Git, Python,
   Node.js, and the latest VS Code are installed in Windows. A failed tool
   does not stop Windows setup. Use it on the capture run to keep the tools.
-- **Activation:** Windows 11 Pro is not activated with the generic setup key.
-  Add your own `WINDOWS_PRODUCT_KEY` to activate it. Evaluation versions
-  (Windows 11 Enterprise, Windows 2022, Windows 2025) need no key. Windows 11
-  Enterprise stops working 90 days after first activation, including in
-  snapshots. Capture a new one or install fresh.
+- **Activation:** Windows 11 Pro and Windows 10 Pro may require your own
+  `WINDOWS_PRODUCT_KEY`. Evaluation editions (Windows 11 LTSC, Windows 11
+  Enterprise, Windows 10 LTSC, Windows 10 Enterprise, Windows 2022, and
+  Windows 2025) do not need a key. Windows 11 Enterprise stops working 90 days
+  after first activation, including in snapshots. Capture a new one or install fresh.
   Only use a key you own.
 - **Session:** `keepalive.sh` keeps the session open and restarts Windows
   if it exits. Status is saved to the `status` branch in `out/rdp-status.json`

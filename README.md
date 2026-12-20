@@ -64,7 +64,7 @@ in the tailnet ACL. `bore` and `ngrok` are public — use a strong password.
 
 ## Windows options
 
-- `win11_version` — Windows 11 Pro (default), Windows 11 Enterprise, Windows 2022, or Windows 2025
+- `win11_version` — Windows 11 Pro (default), Windows 11 LTSC, Windows 11 Enterprise, Windows 10 Pro, Windows 10 LTSC, Windows 10 Enterprise, Windows 2022, or Windows 2025
 - `dockur_ram`, `dockur_cores`, `dockur_disk` — defaults `8G`, `4`, `64G`
 - `dev_tools=basic` — installs Git, Python, Node.js, and VS Code in Windows
 - `custom_wallpaper=yes` — use `oem/wallpaper.jpg` (replace it with your own image)

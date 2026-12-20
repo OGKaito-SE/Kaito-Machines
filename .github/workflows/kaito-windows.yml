@@ -35,7 +35,11 @@ on:
         type: choice
         options:
           - 'Windows 11 Pro'
+          - 'Windows 11 LTSC'
           - 'Windows 11 Enterprise'
+          - 'Windows 10 Pro'
+          - 'Windows 10 LTSC'
+          - 'Windows 10 Enterprise'
           - 'Windows 2022'
           - 'Windows 2025'
       dockur_ram:
@@ -159,7 +163,11 @@ jobs:
         run: |
           case "$WINDOWS_VERSION_LABEL" in
             'Windows 11 Pro'|'11') version='11'; label='Windows 11 Pro' ;;
+            'Windows 11 LTSC'|'11l') version='11l'; label='Windows 11 LTSC' ;;
             'Windows 11 Enterprise'|'11e') version='11e'; label='Windows 11 Enterprise' ;;
+            'Windows 10 Pro'|'10') version='10'; label='Windows 10 Pro' ;;
+            'Windows 10 LTSC'|'10l') version='10l'; label='Windows 10 LTSC' ;;
+            'Windows 10 Enterprise'|'10e') version='10e'; label='Windows 10 Enterprise' ;;
             'Windows 2022'|'2022') version='2022'; label='Windows 2022' ;;
             'Windows 2025'|'2025') version='2025'; label='Windows 2025' ;;
             *) echo "ERROR: unsupported Windows version '$WINDOWS_VERSION_LABEL'." >&2; exit 1 ;;
