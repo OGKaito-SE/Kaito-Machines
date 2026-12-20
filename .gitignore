@@ -1,0 +1,13 @@
+# local credentials — NEVER commit these to a public repo
+web/config.json
+*.env
+out/
+node_modules/
+.vercel/
+
+# Dockur runtime state (never commit a Windows disk)
+win11-storage/
+win11-shared/
+.snapshot/
+.snapshot-out/
+.access/

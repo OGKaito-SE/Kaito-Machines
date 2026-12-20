@@ -1,0 +1,71 @@
+name: Validate Dockur Linux scripts
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/zankyo-dockur.yml'
+      - '.github/workflows/validate-dockur.yml'
+      - 'scripts/linux/**'
+      - 'oem/**'
+      - 'tools/**'
+  pull_request:
+    paths:
+      - '.github/workflows/zankyo-dockur.yml'
+      - '.github/workflows/validate-dockur.yml'
+      - 'scripts/linux/**'
+      - 'oem/**'
+      - 'tools/**'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Bash syntax + ShellCheck (Dockur path)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Bash syntax check
+        shell: bash
+        run: |
+          bash -n scripts/linux/preflight-check.sh
+          bash -n scripts/linux/prune-snapshots.sh
+          bash -n scripts/linux/check-upstream-pins.sh
+          bash -n scripts/linux/setup-win11-dockur.sh
+          bash -n scripts/linux/setup-access.sh
+          bash -n scripts/linux/keepalive.sh
+          bash -n scripts/linux/restore-snapshot.sh
+          bash -n scripts/linux/capture-snapshot.sh
+          bash -n scripts/linux/cleanup-actions.sh
+          bash -n scripts/linux/publish-status.sh
+          echo "bash -n: OK"
+
+      - name: Python syntax check
+        shell: bash
+        run: |
+          python3 -m py_compile tools/check-tunnel.py
+          echo "py_compile: OK"
+
+      - name: Parse OEM PowerShell scripts
+        shell: pwsh
+        run: |
+          foreach ($f in @("$PWD/oem/apply-wallpaper.ps1", "$PWD/oem/install-dev-tools.ps1")) {
+            $errs = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile($f, [ref]$null, [ref]$errs)
+            if ($errs -and $errs.Count) { $errs | ForEach-Object { Write-Host $_ }; throw "PowerShell parse errors in $f" }
+            Write-Host "$f parse: OK"
+          }
+
+      - name: ShellCheck (errors only, when available)
+        shell: bash
+        run: |
+          if command -v shellcheck >/dev/null 2>&1; then
+            shellcheck -S error scripts/linux/*.sh
+            echo "shellcheck: OK"
+          else
+            echo "shellcheck not installed, skipping"
+          fi

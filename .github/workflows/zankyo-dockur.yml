@@ -1,0 +1,304 @@
+# rdpfree-workflow-schema: 10
+# Windows 11 Dockur only: an ubuntu-latest runner boots real Windows 11
+# inside the dockurr/windows Docker container (scripts/linux/).
+# Native Windows runners (windows-2022/2025/latest) and all PowerShell
+# provisioning scripts were removed. Old clients that still send removed
+# inputs (runner, runtimes, fps_boost, xydesk, grafis, microphone,
+# devtools, ...) must be updated.
+# Access: tailscale (private, default) | bore | ngrok (public, opt-in).
+name: Zankyo - Dockur
+
+on:
+  workflow_dispatch:
+    inputs:
+      duration_minutes:
+        description: 'Session length in minutes'
+        required: false
+        default: '350'
+        type: string
+      hostname:
+        description: 'VM hostname'
+        required: false
+        default: 'zankyodockur'
+        type: string
+      rdp_user:
+        description: 'RDP username'
+        required: false
+        default: 'zankyo'
+        type: string
+      access:
+        description: 'Access: private or public'
+        required: false
+        default: 'tailscale'
+        type: choice
+        options:
+          - tailscale
+          - bore
+          - ngrok
+      win11_version:
+        description: 'Dockur VERSION (11e = Win11 Enterprise Eval, 90 days, no key)'
+        required: false
+        default: '11'
+        type: choice
+        options:
+          - '11'
+          - '11e'
+          - '2022'
+          - '2025'
+      dockur_ram:
+        description: 'Dockur RAM_SIZE'
+        required: false
+        default: '8G'
+        type: choice
+        options:
+          - '2G'
+          - '4G'
+          - '6G'
+          - '8G'
+          - '16G'
+      dockur_cores:
+        description: 'Dockur CPU_CORES'
+        required: false
+        default: '4'
+        type: choice
+        options:
+          - '1'
+          - '2'
+          - '3'
+          - '4'
+      dockur_disk:
+        description: 'Dockur DISK_SIZE'
+        required: false
+        default: '64G'
+        type: choice
+        options:
+          - '32G'
+          - '64G'
+          - '128G'
+          - '256G'
+      custom_wallpaper:
+        description: 'Use custom wallpaper (fresh install)'
+        required: false
+        default: 'yes'
+        type: choice
+        options:
+          - yes
+          - no
+      dev_tools:
+        description: 'Install dev tools in guest (basic = Git/Python/Node + VSCode latest, fresh only)'
+        required: false
+        default: 'none'
+        type: choice
+        options:
+          - none
+          - basic
+      dockur_snapshot:
+        description: 'Snapshot: auto, release:<tag>, URL, or empty'
+        required: false
+        default: 'auto'
+        type: string
+      dockur_snapshot_tag:
+        description: 'Snapshot release tag prefix (capture appends a timestamp)'
+        required: false
+        default: 'win11-snapshot-v1'
+        type: string
+      dockur_capture_snapshot:
+        description: 'Save snapshot at session end'
+        required: false
+        default: 'yes'
+        type: choice
+        options:
+          - no
+          - yes
+      public_port:
+        description: 'Bore port (empty = random)'
+        required: false
+        default: ''
+        type: string
+      auto_extend:
+        description: 'Auto-start next session'
+        required: false
+        default: 'no'
+        type: choice
+        options:
+          - yes
+          - no
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: rdpfree-active-session
+  cancel-in-progress: false
+
+jobs:
+  rdp:
+    name: RDP Session (windows-11-dockur)
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      DUR: ${{ inputs.duration_minutes || '350' }}
+      VM_HOSTNAME: ${{ inputs.hostname || 'zankyodockur' }}
+      RDP_USER: ${{ inputs.rdp_user || 'zankyo' }}
+      RDP_PASSWORD: ${{ secrets.RDP_PASSWORD }}
+      WINDOWS_PRODUCT_KEY: ${{ secrets.WINDOWS_PRODUCT_KEY }}
+      ACCESS: ${{ inputs.access || 'tailscale' }}
+      TAILSCALE_AUTH_KEY: ${{ secrets.TAILSCALE_AUTH_KEY }}
+      # Canonicalise boolean-ish inputs: external clients (dashboard) send
+      # true/false/1/0 while the choice inputs and scripts speak yes/no.
+      AUTO_EXTEND: ${{ (inputs.auto_extend == 'yes' || inputs.auto_extend == 'true' || inputs.auto_extend == '1') && 'yes' || 'no' }}
+      WIN11_VERSION: ${{ inputs.win11_version || '11' }}
+      DOCKUR_RAM: ${{ inputs.dockur_ram || '8G' }}
+      DOCKUR_CORES: ${{ inputs.dockur_cores || '4' }}
+      DOCKUR_DISK: ${{ inputs.dockur_disk || '64G' }}
+      CUSTOM_WALLPAPER: ${{ (inputs.custom_wallpaper == 'no' || inputs.custom_wallpaper == 'false' || inputs.custom_wallpaper == '0') && 'no' || 'yes' }}
+      DEV_TOOLS: ${{ (inputs.dev_tools == 'basic' || inputs.dev_tools == 'true' || inputs.dev_tools == '1') && 'basic' || 'none' }}
+      DOCKUR_SNAPSHOT: ${{ inputs.dockur_snapshot }}
+      DOCKUR_SNAPSHOT_TAG: ${{ inputs.dockur_snapshot_tag || 'win11-snapshot-v1' }}
+      DOCKUR_CAPTURE_SNAPSHOT: ${{ (inputs.dockur_capture_snapshot == 'no' || inputs.dockur_capture_snapshot == 'false' || inputs.dockur_capture_snapshot == '0') && 'no' || 'yes' }}
+      PUBLIC_PORT: ${{ inputs.public_port || '' }}
+      NGROK_AUTH_TOKEN: ${{ secrets.NGROK_AUTH_TOKEN }}
+      SNAPSHOT_KEY: ${{ secrets.SNAPSHOT_KEY }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+    steps:
+      - name: Record job start time
+        shell: bash
+        run: echo "JOB_START_EPOCH=$(date +%s)" >> "$GITHUB_ENV"
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Preflight secret check (fail fast, before install)
+        shell: bash
+        run: bash scripts/linux/preflight-check.sh
+
+      - name: Clean old runs
+        shell: bash
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash scripts/linux/cleanup-actions.sh
+
+      - name: Restore Dockur snapshot (if requested)
+        if: ${{ inputs.dockur_snapshot != '' }}
+        shell: bash
+        timeout-minutes: 120
+        run: bash scripts/linux/restore-snapshot.sh
+
+      - name: Setup Windows 11 Dockur (first boot installs Windows)
+        shell: bash
+        timeout-minutes: 240
+        run: bash scripts/linux/setup-win11-dockur.sh
+
+      - name: Setup Linux access (Tailscale / Bore / Ngrok)
+        shell: bash
+        run: bash scripts/linux/setup-access.sh
+
+      - name: Publish ready-to-use status (after all setup is done)
+        shell: bash
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash scripts/linux/publish-status.sh
+
+      - name: Keep the Dockur session alive
+        shell: bash
+        run: bash scripts/linux/keepalive.sh
+
+      - name: Stop Windows 11 container
+        if: ${{ always() }}
+        shell: bash
+        continue-on-error: true
+        run: docker stop --time 30 zankyo-win11 || true
+
+      - name: Capture Dockur snapshot release (if requested)
+        if: ${{ always() && inputs.dockur_capture_snapshot != 'no' && inputs.dockur_capture_snapshot != 'false' && inputs.dockur_capture_snapshot != '0' }}
+        shell: bash
+        timeout-minutes: 180
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash scripts/linux/capture-snapshot.sh
+
+      - name: Prune old snapshot releases (keep newest 3)
+        if: ${{ always() }}
+        shell: bash
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -f .snapshot-captured ]; then
+            bash scripts/linux/prune-snapshots.sh
+          else
+            echo "No snapshot captured this run; skipping prune."
+          fi
+
+      - name: Publish inactive status (session ended)
+        if: ${{ always() }}
+        shell: bash
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STATUS_ACTIVE: 'false'
+        run: bash scripts/linux/publish-status.sh
+
+      - name: Relay next session (auto-renew without starting from zero)
+        if: ${{ success() && (inputs.auto_extend == 'yes' || inputs.auto_extend == 'true' || inputs.auto_extend == '1') }}
+        shell: bash
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Anti-Suspend Guard for new GitHub accounts: if the repo owner
+          # account is younger than 7 days, do not self-retrigger endlessly
+          # because GitHub automation flags it as a bot loop. Otherwise wait
+          # a polite random delay (15-25 seconds) before relaying.
+          OWNER="${GITHUB_REPOSITORY%%/*}"
+          ALLOW=1
+          CREATED="$(gh api "users/${OWNER}" --jq .created_at 2>/dev/null || true)"
+          if [ -n "${CREATED:-}" ]; then
+            CREATED_S="$(date -d "$CREATED" +%s 2>/dev/null || echo 0)"
+            if [ "$CREATED_S" -gt 0 ]; then
+              AGE_DAYS=$(( ($(date +%s) - CREATED_S) / 86400 ))
+              if [ "$AGE_DAYS" -lt 7 ]; then
+                echo "Anti-Suspend Guard: account @${OWNER} is only ${AGE_DAYS} days old (< 7 days). Auto-retrigger skipped for new-account safety (please start the next session manually from the app)."
+                ALLOW=0
+              fi
+            fi
+          fi
+          if [ "$ALLOW" -eq 1 ]; then
+            sleep $((RANDOM % 11 + 15))
+            # If this session just captured a snapshot, relay into it
+            # automatically instead of forwarding the (empty) input that
+            # triggered a fresh install.
+            SNAPSHOT_OUT="$DOCKUR_SNAPSHOT"
+            if [ "$DOCKUR_CAPTURE_SNAPSHOT" = "yes" ] && [ -f "$GITHUB_WORKSPACE/.snapshot-captured" ]; then
+              CAPTURED_TAG="$(cat "$GITHUB_WORKSPACE/.snapshot-captured" 2>/dev/null || true)"
+              [ -n "$CAPTURED_TAG" ] || CAPTURED_TAG="$DOCKUR_SNAPSHOT_TAG"
+              SNAPSHOT_OUT="release:$CAPTURED_TAG"
+              echo "Snapshot captured this session; relay will boot release:$CAPTURED_TAG."
+            fi
+            PAYLOAD="$(mktemp)"
+            jq -n \
+              --arg ref "${GITHUB_REF_NAME:-main}" \
+              --arg dur "$DUR" --arg hostname "$VM_HOSTNAME" --arg user "$RDP_USER" \
+              --arg access "$ACCESS" --arg win11 "$WIN11_VERSION" \
+              --arg ram "$DOCKUR_RAM" --arg cores "$DOCKUR_CORES" --arg disk "$DOCKUR_DISK" \
+              --arg wallpaper "$CUSTOM_WALLPAPER" --arg devtools "$DEV_TOOLS" \
+              --arg snapshot "$SNAPSHOT_OUT" --arg snap_tag "$DOCKUR_SNAPSHOT_TAG" \
+              --arg port "$PUBLIC_PORT" --arg extend "$AUTO_EXTEND" \
+              '{ref: $ref, inputs: {
+                duration_minutes: $dur, hostname: $hostname, rdp_user: $user,
+                access: $access, win11_version: $win11, dockur_ram: $ram,
+                dockur_cores: $cores, dockur_disk: $disk, custom_wallpaper: $wallpaper, dev_tools: $devtools,
+                dockur_snapshot: $snapshot, dockur_snapshot_tag: $snap_tag,
+                public_port: $port, auto_extend: $extend
+              }}' >"$PAYLOAD"
+            gh api -X POST "repos/${GITHUB_REPOSITORY}/actions/workflows/zankyo-dockur.yml/dispatches" \
+              --input "$PAYLOAD" >/dev/null 2>&1 \
+              && echo 'Next session scheduled automatically (this session data is already saved).' \
+              || echo 'Auto-renew skipped: dispatch failed.'
+            rm -f "$PAYLOAD"
+          fi
