@@ -121,8 +121,8 @@ jobs:
       - name: Tailscale
         id: tailscale
         env:
-          TAILSCALE_AUTHKEY: ${{ secrets.TAILSCALE_AUTHKEY }}
-          TAILSCALE_AUTHKEY_VAR: ${{ vars.TAILSCALE_AUTHKEY }}
+          TAILSCALE_AUTHKEY: ${{ secrets.TAILSCALE_AUTH_KEY }}
+          TAILSCALE_AUTHKEY_VAR: ${{ vars.TAILSCALE_AUTH_KEY }}
         run: bash scripts/macos/tunnel-tailscale.sh
 
       - name: Show connection details

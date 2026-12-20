@@ -10,7 +10,7 @@ License: MIT. See [LICENSE](../LICENSE).
 1. Add these secrets:
    - `MAC_PASSWORD` — password for the Mac user
    - `AUTHORIZED_KEYS` — your SSH public keys
-   - `TAILSCALE_AUTHKEY` — your Tailscale auth key
+   - `TAILSCALE_AUTH_KEY` — your Tailscale auth key
 2. Run **Kaito - macOS** from the Actions tab.
 3. Connect with SSH (always works) or Screen Sharing (experimental).
 

@@ -43,4 +43,10 @@ else
   KEY_MODE="legacy RDP_PASSWORD fallback (set SNAPSHOT_KEY to decouple snapshot encryption from the RDP password)"
 fi
 
+if [ -e /dev/kvm ]; then
+  log "KVM device detected (/dev/kvm)."
+else
+  log "WARNING: /dev/kvm not found yet; setup-win11-dockur.sh requires KVM."
+fi
+
 log "Preflight OK (access=$ACCESS_MODE, RDP_PASSWORD set, snapshot key: $KEY_MODE)."
