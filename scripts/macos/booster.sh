@@ -43,7 +43,7 @@ delete_tree() {
       ;;
   esac
   case "$stripped" in
-    ""|"/"|"/Applications"|"/System"|"/System/"*|"/Library"|"/Library/Applications"|"/Library/Applications/"*|"/Library/Frameworks"|"/usr"|"/usr/local"|"/usr/bin"|"/usr/bin/"*|"/usr/sbin"|"/usr/sbin/"*|"/usr/lib"|"/usr/lib/"*|"/usr/libexec"|"/usr/libexec/"*|"/usr/include"|"/usr/include/"*|"/var"|"/var/"*|"/etc"|"/etc/"*|"/private"|"/bin"|"/bin/"*|"/sbin"|"/sbin/"*|"/dev"|"/dev/"*|"/Users"|"/home"|"/home/"*|"/opt"|"."|".."|"~"|"~/"*|*"/../"*|*"/.."|*\\*)
+    ""|"/"|"/Applications"|"/System"|"/System/"*|"/Library"|"/Library/Applications"|"/Library/Applications/"*|"/Library/Frameworks"|"/usr"|"/usr/local"|"/usr/bin"|"/usr/bin/"*|"/usr/sbin"|"/usr/sbin/"*|"/usr/lib"|"/usr/lib/"*|"/usr/libexec"|"/usr/libexec/"*|"/usr/include"|"/usr/include/"*|"/var"|"/var/"*|"/etc"|"/etc/"*|"/private"|"/bin"|"/bin/"*|"/sbin"|"/sbin/"*|"/dev"|"/dev/"*|"/Users"|"/home"|"/home/"*|"/opt"|"."|".."|\~|\~/*|*"/../"*|*"/.."|*\\*)
       printf '  ! refused unsafe delete path: %s\n' "$path"
       return 0
       ;;
