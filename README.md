@@ -50,6 +50,12 @@ All options: see [docs/WINDOWS11-DOCKUR.md](docs/WINDOWS11-DOCKUR.md).
 - **Warning:** a snapshot is a full Windows disk. Capture only in a
   **private** repo. Never share the snapshot files.
 
+## macOS (optional)
+
+Run **Kaito - macOS** for a remote Mac by SSH/VNC over Tailscale.
+Secrets needed: `MAC_PASSWORD`, `AUTHORIZED_KEYS`, `TAILSCALE_AUTHKEY`.
+Guide: [docs/MACOS.md](docs/MACOS.md)
+
 ## Files
 
 - `.github/workflows/kaito-dockur.yml` — the run workflow (schema 10)

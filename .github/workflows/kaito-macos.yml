@@ -1,0 +1,159 @@
+name: Kaito - macOS
+
+run-name: "Kaito macOS · ${{ inputs.macos }} · boost ${{ inputs.boost }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      macos:
+        description: "macOS runner (Apple hardware hosted by GitHub)"
+        type: choice
+        default: macos-latest
+        options:
+          - macos-latest
+          - macos-26
+          - macos-15
+          - macos-26-intel
+      boost:
+        description: "Storage Booster: safe = caches | deep = + snapshots/updates/sleep image | max = + removes apps/SDKs (older Xcodes, simulators, Android, .NET, Haskell, R, Edge...)"
+        type: choice
+        default: max
+        options: ["off", "safe", "deep", "max"]
+      boost_max_minutes:
+        description: "Storage Booster time limit in minutes (steps that would start later are skipped; 0 = unlimited)"
+        type: string
+        default: "20"
+      keep:
+        description: "Apps to KEEP in max mode (comma separated ids, see scripts/macos/macos-catalog.conf). Remove 'xcode' to also delete the selected Xcode."
+        type: string
+        default: "chrome,xcode"
+      tune:
+        description: "Performance tuning (never sleep, Spotlight/Time Machine/updates off...): off | light | max"
+        type: choice
+        default: "off"
+        options: ["off", "light", "max"]
+      desktop:
+        description: "Also enable Screen Sharing (VNC). Experimental: SSH always works."
+        type: boolean
+        default: true
+      vnc_legacy:
+        description: "Also set a legacy VNC password (first 8 characters of MAC_PASSWORD) for third-party VNC viewers"
+        type: boolean
+        default: false
+      duration:
+        description: "Max session length in minutes, counted from the start of the job (5-345)"
+        type: string
+        default: "330"
+      idle_timeout:
+        description: "Stop after N minutes with no SSH/VNC connection (0 = never)"
+        type: string
+        default: "30"
+      username:
+        description: "Login user. 'runner' is the runner's built-in account (known to work); any other name is created."
+        type: string
+        default: "runner"
+      tailscale_hostname:
+        description: "Tailscale machine name (empty = kaito-mac-<run id>)"
+        type: string
+        default: ""
+      packages:
+        description: "Optional Homebrew packages, e.g. jq,wget,cask:google-chrome"
+        type: string
+        default: ""
+      save_files:
+        description: "Upload the user's Desktop + Documents as an artifact when the session ends"
+        type: boolean
+        default: false
+      language:
+        description: "Log language"
+        type: choice
+        default: en
+        options: [en, id]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kaito-macos
+  cancel-in-progress: false
+
+jobs:
+  remote:
+    name: Kaito macOS (${{ inputs.macos }})
+    runs-on: ${{ inputs.macos }}
+    timeout-minutes: 360
+    defaults:
+      run:
+        shell: bash
+    env:
+      KZ_LANG: ${{ inputs.language }}
+      KZ_MACOS: ${{ inputs.macos }}
+      KZ_USERNAME: ${{ inputs.username }}
+      KZ_DESKTOP: ${{ inputs.desktop }}
+      KZ_VNC_LEGACY: ${{ inputs.vnc_legacy }}
+      KZ_KEEP: ${{ inputs.keep }}
+      KZ_BOOST_MAX_MINUTES: ${{ inputs.boost_max_minutes }}
+      KZ_DURATION: ${{ inputs.duration }}
+      KZ_IDLE: ${{ inputs.idle_timeout }}
+      KZ_TS_HOSTNAME: ${{ inputs.tailscale_hostname }}
+      KZ_PACKAGES: ${{ inputs.packages }}
+      KZ_SAVE_FILES: ${{ inputs.save_files }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Start timer
+        run: echo "KZ_STARTED_AT=$(date +%s)" >> "$GITHUB_ENV"
+
+      - name: Set up access (user, SSH, Screen Sharing)
+        env:
+          MAC_PASSWORD: ${{ secrets.MAC_PASSWORD }}
+          MAC_PASSWORD_VAR: ${{ vars.MAC_PASSWORD }}
+          AUTHORIZED_KEYS: ${{ secrets.AUTHORIZED_KEYS }}
+        run: bash scripts/macos/setup-access.sh
+
+      - name: Install extra packages
+        if: inputs.packages != ''
+        run: bash scripts/macos/install-packages.sh
+
+      - name: Tailscale
+        id: tailscale
+        env:
+          TAILSCALE_AUTHKEY: ${{ secrets.TAILSCALE_AUTHKEY }}
+          TAILSCALE_AUTHKEY_VAR: ${{ vars.TAILSCALE_AUTHKEY }}
+        run: bash scripts/macos/tunnel-tailscale.sh
+
+      - name: Show connection details
+        env:
+          KZ_HOST: ${{ steps.tailscale.outputs.host }}
+          KZ_NAME: ${{ steps.tailscale.outputs.name }}
+        run: bash scripts/macos/show-connection.sh
+
+      - name: Connection self-test
+        env:
+          KZ_HOST: ${{ steps.tailscale.outputs.host }}
+        run: bash scripts/macos/diagnose.sh
+
+      - name: Performance tuning
+        if: inputs.tune != 'off'
+        run: bash scripts/macos/tune.sh "${{ inputs.tune }}"
+
+      - name: Storage Booster (runs while you are connected)
+        if: inputs.boost != 'off'
+        run: bash scripts/macos/booster.sh "${{ inputs.boost }}"
+
+      - name: Keep session alive
+        run: bash scripts/macos/keepalive.sh
+
+      - name: Cleanup
+        if: always()
+        run: bash scripts/macos/cleanup.sh
+
+      - name: Upload saved files
+        if: always() && inputs.save_files
+        uses: actions/upload-artifact@v4
+        with:
+          name: kaito-macos-files-${{ github.run_id }}
+          path: ${{ runner.temp }}/kaito-files
+          if-no-files-found: ignore
+          retention-days: 3

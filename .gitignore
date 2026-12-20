@@ -9,3 +9,7 @@ win11-shared/
 .snapshot/
 .snapshot-out/
 .access/
+.DS_Store
+.env.*
+*.log
+tmp/

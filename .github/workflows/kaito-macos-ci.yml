@@ -1,0 +1,44 @@
+name: Kaito macOS CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  shellcheck:
+    name: ShellCheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lint shell scripts
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
+          shellcheck -x -s bash -S warning scripts/macos/*.sh
+
+  bash32:
+    name: bash 3.2 compatibility (real macOS)
+    runs-on: macos-26-intel
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse every script with the bash that ships with macOS
+        run: |
+          /bin/bash --version | head -n 1
+          for f in scripts/macos/*.sh; do /bin/bash -n "$f" && echo "OK  $f"; done
+      - name: Dry-run the booster and the tuning (nothing is deleted)
+        run: |
+          KZ_DRY_RUN=1 /bin/bash scripts/macos/booster.sh max
+          KZ_DRY_RUN=1 /bin/bash scripts/macos/tune.sh max
+      - name: The keepalive loop ends on time
+        run: KZ_DURATION_SECONDS=3 KZ_TICK=1 KZ_IDLE=0 /bin/bash scripts/macos/keepalive.sh
+
+  workflows:
+    name: Workflow files
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate YAML
+        run: python3 -c "import yaml,glob; [yaml.safe_load(open(f)) for f in glob.glob('.github/workflows/*.yml')]; print('workflows OK')"

@@ -7,6 +7,7 @@ on:
       - '.github/workflows/kaito-dockur.yml'
       - '.github/workflows/validate-dockur.yml'
       - 'scripts/linux/**'
+      - 'scripts/macos/**'
       - 'oem/**'
       - 'tools/**'
   pull_request:
@@ -14,6 +15,7 @@ on:
       - '.github/workflows/kaito-dockur.yml'
       - '.github/workflows/validate-dockur.yml'
       - 'scripts/linux/**'
+      - 'scripts/macos/**'
       - 'oem/**'
       - 'tools/**'
 
@@ -42,6 +44,7 @@ jobs:
           bash -n scripts/linux/capture-snapshot.sh
           bash -n scripts/linux/cleanup-actions.sh
           bash -n scripts/linux/publish-status.sh
+          for f in scripts/macos/*.sh; do bash -n "$f"; done
           echo "bash -n: OK"
 
       - name: Python syntax check
