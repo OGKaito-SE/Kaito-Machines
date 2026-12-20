@@ -4,11 +4,11 @@ Run an ephemeral Ubuntu 24.04 desktop with XFCE on a GitHub-hosted runner. Conne
 
 ## Setup
 
-1. In the repository, open **Settings → Secrets and variables → Actions** and add:
+1. In the repository, open **Settings -> Secrets and variables -> Actions** and add:
    - `LINUX_PASSWORD` — a strong password of at least 12 characters. It must not contain a colon or a newline.
    - `TAILSCALE_AUTH_KEY` — a reusable, ephemeral Tailscale auth key with a tag identity. An existing key can be reused only if it meets these requirements.
 2. If device approval is enabled, pre-approve the key's tag. Ensure the tag's access policy permits your devices to connect to TCP port 3389 on the runner.
-3. In **Actions**, choose **Kaito - Linux (Ubuntu)** → **Run workflow**. Select a session length from 5 to 330 minutes.
+3. In **Actions**, choose **Kaito - Linux (Ubuntu)** -> **Run workflow**. Select a session length from 5 to 330 minutes.
 4. Once setup completes, copy the RDP address from the job log or summary. Connect from a device on the same tailnet.
 
 Use username `runner` and the password stored in `LINUX_PASSWORD`. The workflow does not print the password. The runner firewall blocks TCP 3389 on non-Tailscale interfaces.

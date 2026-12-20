@@ -10,7 +10,7 @@
 - **`SNAPSHOT_KEY` secret:** new snapshots encrypt with it (legacy `RDP_PASSWORD` fallback on capture with a warning; restore tries the new key, then legacy), so rotating the RDP password no longer breaks snapshots.
 - **Versioned snapshots:** each capture publishes a **new timestamped release** (`<tag-prefix>-YYYYMMDDHHMMSS`) and never overwrites the previous one; `prune-snapshots.sh` keeps the newest 3 after a successful capture. The auto-renew relay boots the exact captured tag via the marker file.
 - **`dev_tools=basic`:** fresh installs optionally auto-install pinned Git/Python/Node.js (SHA256-verified) plus **VS Code at the exact latest stable** (resolved via Microsoft's update service at install time — never pinned — hash taken from the response header and verified), via the OEM sentinel mechanism; bake into a snapshot capture to keep them.
-- **Bore resilience:** 5 attempts with DNS/TCP probe logging for `bore.pub:7835`, success-detection race fixed, and chained fallback bore → Tailscale → Ngrok (primary `access=tailscale` still fails closed).
+- **Bore resilience:** 5 attempts with DNS/TCP probe logging for `bore.pub:7835`, success-detection race fixed, and chained fallback bore -> Tailscale -> Ngrok (primary `access=tailscale` still fails closed).
 - **`11e` evaluation option:** `win11_version=11e` installs Windows 11 Enterprise Evaluation (90 days, no key — no more `0xC004F213`); evaluation editions skip product-key application and are reported correctly in the step summary.
 - **Weekly upstream drift check** (`upstream-drift-check.yml` + `check-upstream-pins.sh`): compares all pins against upstream and opens one `[upstream-drift]` issue when they drift.
 - **Removed:** the built-in "Zankyo Store" app (added, redesigned Store-style, then removed — the guest already has Microsoft Store) and the RdpFree/dashboard header branding in README/FORK-GUIDE (functional `rdpfree-workflow-schema` marker kept for client compatibility).
@@ -25,7 +25,7 @@
 
 ## 2026-11-13 (update #3) — Native modules (C/C++/C#/Rust), XyMac OS Launcher, WinRAR, Studio 3D & founder SEO
 - **Zankyo-VM Native modules (`native/`)**:
-  - **Rust (`native/zankyo-vm-probe`)**: X.224 RDP handshake probe (`0xE0` → `0xD0`) + Tailscale CGNAT validator (`100.64.0.0/10`) + JSON reporter.
+  - **Rust (`native/zankyo-vm-probe`)**: X.224 RDP handshake probe (`0xE0` -> `0xD0`) + Tailscale CGNAT validator (`100.64.0.0/10`) + JSON reporter.
   - **C11 (`native/zankyo-vm-booster`)**: 1ms multimedia timer locker (`NtSetTimerResolution` / `timeBeginPeriod`) for smooth DWM 60Hz frame pacing + background RAM working-set trimmer.
   - **C++17 (`native/zankyo-vm-grafis-check`)**: auditor for Direct3D 11/12, DirectX June 2010, Mesa3D OpenGL 4.6, and Studio apps.
   - **C# (`native/XyMacLauncher`)**: macOS-style desktop launcher (`XyMacLauncher.exe`) with **Frosted Pill Dock**, **Top Menu Bar** (`⌘ XyOS`, Finder, Launchpad, Downloads, Terminal, live Tailscale status, clock), **Launchpad overlay**, and a 1-click button back to the Windows Taskbar (`mac_launcher=yes` for auto-start at login).

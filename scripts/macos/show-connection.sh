@@ -27,7 +27,7 @@ ending="$(msg \
   "This session lasts at most **${duration} minutes**. Cancel the workflow run to stop it earlier. Everything on this machine is erased when it ends." \
   "Sesi ini berlangsung maksimal **${duration} menit**. Batalkan workflow run untuk menghentikan lebih awal. Semua data di mesin ini terhapus saat sesi berakhir.")"
 
-kaito_summary "## 🖥️ ${title}
+kaito_summary "## ${title}
 
 | | |
 |---|---|

@@ -27,11 +27,11 @@ Windows runs in Docker and connects by RDP. Ubuntu runs XFCE and connects by RDP
 ## Quick start (Ubuntu desktop)
 
 1. Copy this repo and enable **Actions**.
-2. Add these repository secrets in **Settings → Secrets and variables → Actions**:
+2. Add these repository secrets in **Settings -> Secrets and variables -> Actions**:
    - `LINUX_PASSWORD` — strong password, at least 12 characters; no colon or newline
    - `TAILSCALE_AUTH_KEY` — a reusable, ephemeral auth key with a tag identity; existing keys work only if they meet these requirements
 3. If device approval is enabled, pre-approve the key's tag. Ensure its Tailscale policy permits your devices to connect to TCP 3389 on the runner.
-4. Go to **Actions → Kaito - Linux (Ubuntu) → Run workflow** and choose a session length.
+4. Go to **Actions -> Kaito - Linux (Ubuntu) -> Run workflow** and choose a session length.
 5. Connect to the RDP address in the job summary from a device on the same tailnet. User: `runner`; password: your `LINUX_PASSWORD` secret.
 
 RDP is blocked on non-Tailscale interfaces. The Ubuntu runner is temporary: files are deleted when the workflow ends. A session can last up to 330 minutes from job start, setup included.
@@ -39,12 +39,12 @@ RDP is blocked on non-Tailscale interfaces. The Ubuntu runner is temporary: file
 ## Quick start (Windows)
 
 1. Copy this repo and enable **Actions**.
-2. Add these secrets in **Settings → Secrets and variables → Actions**:
+2. Add these secrets in **Settings -> Secrets and variables -> Actions**:
    - `RDP_PASSWORD` — required, at least 8 characters
    - `TAILSCALE_AUTH_KEY` — for the default private mode
    - `NGROK_AUTH_TOKEN` — only for `access=ngrok`
    - Optional: `SNAPSHOT_KEY`, `WINDOWS_PRODUCT_KEY`
-3. Go to **Actions → Kaito - Dockur → Run workflow** and start it.
+3. Go to **Actions -> Kaito - Dockur -> Run workflow** and start it.
 4. Wait for setup to finish. First boot takes about 30–90 minutes.
 5. Connect with RDP. User name: `kaito`. Password: your `RDP_PASSWORD` secret.
 
@@ -72,7 +72,7 @@ in the tailnet ACL. `bore` and `ngrok` are public — use a strong password.
 
 All Windows options: see [docs/WINDOWS11-DOCKUR.md](docs/WINDOWS11-DOCKUR.md).
 
-## ⚡ Windows snapshot (skip the long install)
+## Windows snapshot (skip the long install)
 
 - Capture once with `dockur_capture_snapshot=yes` and a short session.
   The disk is saved as encrypted release files.
@@ -81,7 +81,7 @@ All Windows options: see [docs/WINDOWS11-DOCKUR.md](docs/WINDOWS11-DOCKUR.md).
 - **Warning:** a snapshot is a full Windows disk. Capture only in a
   **private** repo. Never share the snapshot files.
 
-## 📂 Files
+## Files
 
 - `.github/workflows/kaito-windows.yml` — Windows run workflow (schema 10)
 - `.github/workflows/kaito-linux.yml` — Ubuntu 24.04 XFCE desktop workflow
@@ -92,7 +92,7 @@ All Windows options: see [docs/WINDOWS11-DOCKUR.md](docs/WINDOWS11-DOCKUR.md).
 - `tools/check-tunnel.py` — checks if a public address answers
 - `docs/` — Windows, Ubuntu, and macOS guides
 
-## 💡 Good to know
+## Good to know
 
 - The Windows and Ubuntu passwords are never printed in workflow logs.
 - Ubuntu and macOS sessions use temporary hosted runners; save files before those jobs end. Windows guest persistence is available through the snapshot feature above.
