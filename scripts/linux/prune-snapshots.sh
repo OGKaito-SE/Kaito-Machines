@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Zankyo-VM: prune old timestamped snapshot releases, keeping the newest
+# Kaito-Machine: prune old timestamped snapshot releases, keeping the newest
 # SNAPSHOT_KEEP (default 3) releases whose tag is $DOCKUR_SNAPSHOT_TAG or
 # starts with "$DOCKUR_SNAPSHOT_TAG-". Runs in the workflow only after a
 # successful capture (marker file present); the just-captured release is

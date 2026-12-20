@@ -1,4 +1,4 @@
-# Zankyo-VM
+# Kaito-Machine
 
 **Windows 11 Dockur only.** The workflow runs on an `ubuntu-latest` GitHub
 runner and boots real Windows 11 Pro inside the
@@ -14,9 +14,9 @@ for the full runbook.
 
 1. Create a repository from this template (or fork it) with a name of your choice, and enable Actions.
 2. Fill the `RDP_PASSWORD` secret (at least 8 characters). Add `TAILSCALE_AUTH_KEY` for the default private access, or `NGROK_AUTH_TOKEN` if you choose `access=ngrok`. Optionally set `SNAPSHOT_KEY` (at least 8 characters) to encrypt new snapshots independently of `RDP_PASSWORD` (legacy fallback when unset). For Tailscale mode, connect the phone/PC to the same tailnet and allow TCP 3389 in the tailnet ACL. Do not share the auth key or password. Bore/ngrok modes expose RDP on the public internet — anyone who learns the address can reach the login screen, so keep a strong `RDP_PASSWORD`.
-3. Dispatch **Zankyo - Dockur** (`.github/workflows/zankyo-dockur.yml`, schema 10) with your inputs. The password is never printed, Base64-encoded, or turned into a workflow artifact.
+3. Dispatch **Kaito - Dockur** (`.github/workflows/kaito-dockur.yml`, schema 10) with your inputs. The password is never printed, Base64-encoded, or turned into a workflow artifact.
 
-`zankyo` is the default username. Username/password are passed to the
+`kaito` is the default username. Username/password are passed to the
 container through a temporary mode-600 env file that is deleted right after
 start. Use a dedicated/disposable GitHub account and repository, **not a
 primary work account**. Maximum job duration is 360 minutes including
@@ -46,14 +46,14 @@ must be updated.
 
 The workflow is marked `# rdpfree-workflow-schema: 10`. Native Windows
 runners and all PowerShell provisioning are gone. Sync
-`.github/workflows/zankyo-dockur.yml`, `scripts/linux/`, `oem/`, and `docs/WINDOWS11-DOCKUR.md`
+`.github/workflows/kaito-dockur.yml`, `scripts/linux/`, `oem/`, and `docs/WINDOWS11-DOCKUR.md`
 from this repository, and delete the old `scripts/*.ps1`, `native/`,
 `assets/`, and Windows validation workflows from your fork. Updates are
 done by the repository owner.
 
 ## Source and access
 
-- `.github/workflows/zankyo-dockur.yml`: Dockur Windows 11 session (schema 10).
+- `.github/workflows/kaito-dockur.yml`: Dockur Windows 11 session (schema 10).
 - `scripts/linux/`: preflight secret check, Dockur setup, access (Tailscale/Bore/Ngrok), keepalive, snapshot restore/capture/prune, status publishing, run cleanup.
 - `docs/WINDOWS11-DOCKUR.md`: Dockur inputs, snapshot mode, and limits.
 - `tools/check-tunnel.py`: from-the-internet TCP reachability check for a published tunnel endpoint.

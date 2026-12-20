@@ -1,4 +1,4 @@
-# Zankyo-VM: apply the pre-installed custom wallpaper inside the guest.
+# Kaito-Machine: apply the pre-installed custom wallpaper inside the guest.
 # Runs from C:\OEM\install.bat during Dockur's final Setup step.
 # Best-effort: never fail the Windows installation.
 $ErrorActionPreference = 'Continue'
@@ -23,7 +23,7 @@ try {
     Select-Object -First 1
   if (-not $src) { Log 'No wallpaper.* found in OEM folder; skipping.'; exit 0 }
 
-  $destDir = 'C:\Windows\Web\Wallpaper\Zankyo-VM'
+  $destDir = 'C:\Windows\Web\Wallpaper\Kaito-Machine'
   New-Item -ItemType Directory -Path $destDir -Force | Out-Null
   $dest = Join-Path $destDir $src.Name
   Copy-Item $src.FullName $dest -Force
@@ -68,15 +68,15 @@ public class Wallpaper {
   # Default profile hive, so future users inherit it.
   $loaded = $false
   try {
-    if (-not (Test-Path 'HKU:\ZankyoVMDefault')) {
-      reg.exe load 'HKU\ZankyoVMDefault' 'C:\Users\Default\NTUSER.DAT' | Out-Null
+    if (-not (Test-Path 'HKU:\KaitoMachineDefault')) {
+      reg.exe load 'HKU\KaitoMachineDefault' 'C:\Users\Default\NTUSER.DAT' | Out-Null
       $loaded = $true
     }
-    Set-WallpaperHive 'HKU:\ZankyoVMDefault'
+    Set-WallpaperHive 'HKU:\KaitoMachineDefault'
     Log 'Default-profile wallpaper applied.'
   } catch { Log "Default-profile wallpaper skipped: $($_.Exception.Message)" }
   finally {
-    if ($loaded) { [GC]::Collect(); reg.exe unload 'HKU\ZankyoVMDefault' | Out-Null }
+    if ($loaded) { [GC]::Collect(); reg.exe unload 'HKU\KaitoMachineDefault' | Out-Null }
   }
 } catch {
   Log "apply-wallpaper failed (ignored): $($_.Exception.Message)"

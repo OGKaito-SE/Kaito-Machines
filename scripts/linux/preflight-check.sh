@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Zankyo-VM: fail-fast secret/input check. Runs before the snapshot restore
+# Kaito-Machine: fail-fast secret/input check. Runs before the snapshot restore
 # and Windows install so a missing secret fails in seconds instead of after
 # a 30-90 minute install. Never prints secret values (presence only).
 set -euo pipefail

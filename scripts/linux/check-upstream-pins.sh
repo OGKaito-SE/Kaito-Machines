@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Zankyo-VM: compare every pinned upstream (Dockur digest, bore/ngrok/
+# Kaito-Machine: compare every pinned upstream (Dockur digest, bore/ngrok/
 # Tailscale downloads, Git/Python/Node versions) against upstream reality.
 # Exit 1 + a list when drift is confirmed; fetch failures are warnings only
 # (a network blip must not look like drift). With DRIFT_OPEN_ISSUE=1 and a

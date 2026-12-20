@@ -1,4 +1,4 @@
-# Make sure GitHub Linguist classifies the core Zankyo-VM languages accurately
+# Make sure GitHub Linguist classifies the core Kaito-Machine languages accurately
 *.ts linguist-language=TypeScript
 *.tsx linguist-language=TypeScript
 *.ps1 linguist-language=PowerShell

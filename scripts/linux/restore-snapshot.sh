@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Zankyo-VM: restore a pre-installed Dockur Windows disk into
+# Kaito-Machine: restore a pre-installed Dockur Windows disk into
 # $GITHUB_WORKSPACE/win11-storage so setup-win11-dockur.sh boots it
 # directly (no ISO download, no Windows Setup) on every run.
 #

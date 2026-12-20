@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Zankyo-VM: Windows 11 (Dockur) on a Linux GitHub runner.
+# Kaito-Machine: Windows 11 (Dockur) on a Linux GitHub runner.
 # Runs dockurr/windows (QEMU/KVM) detached, then waits until the guest
 # RDP port answers on the host. Credentials come from env/secrets only.
 set -euo pipefail
@@ -27,9 +27,9 @@ VERSION="${WIN11_VERSION:-11}"
 RAM_SIZE="${DOCKUR_RAM:-8G}"
 CPU_CORES="${DOCKUR_CORES:-4}"
 DISK_SIZE="${DOCKUR_DISK:-64G}"
-USERNAME="${RDP_USER:-zankyo}"
+USERNAME="${RDP_USER:-kaito}"
 USERNAME="$(printf '%s' "$USERNAME" | tr -cd 'A-Za-z0-9._-' | cut -c1-20)"
-[ -n "$USERNAME" ] || USERNAME="zankyo"
+[ -n "$USERNAME" ] || USERNAME="kaito"
 PASSWORD="${RDP_PASSWORD:-}"
 WAIT_MINUTES="${DOCKUR_WAIT_MINUTES:-180}"
 
@@ -71,7 +71,7 @@ fi
 
 # Keep the guest username out of reserved Windows account names.
 case "$(printf '%s' "$USERNAME" | tr '[:upper:]' '[:lower:]')" in
-  administrator|guest|docker) USERNAME="zankyo" ;;
+  administrator|guest|docker) USERNAME="kaito" ;;
 esac
 
 command -v docker >/dev/null 2>&1 || { log "ERROR: docker not found on this runner."; exit 1; }
@@ -148,10 +148,10 @@ else
 fi
 docker pull "$DOCKUR_IMAGE"
 
-docker rm -f zankyo-win11 >/dev/null 2>&1 || true
+docker rm -f kaito-win11 >/dev/null 2>&1 || true
 log "Starting Windows $VERSION container (user=$USERNAME ram=$RAM_SIZE cores=$CPU_CORES disk=$DISK_SIZE)..."
 # shellcheck disable=SC2068
-docker run -d --name zankyo-win11 --restart unless-stopped \
+docker run -d --name kaito-win11 --restart unless-stopped \
   --env-file "$ENV_FILE" \
   -p 3389:3389/tcp -p 3389:3389/udp -p 8006:8006 \
   --cap-add NET_ADMIN \
@@ -166,10 +166,10 @@ log "Waiting up to ${WAIT_MINUTES} minutes for the guest RDP handshake on 127.0.
 deadline=$(( $(date +%s) + WAIT_MINUTES * 60 ))
 tick=0
 while :; do
-  state="$(docker inspect -f '{{.State.Running}}' zankyo-win11 2>/dev/null || echo false)"
+  state="$(docker inspect -f '{{.State.Running}}' kaito-win11 2>/dev/null || echo false)"
   if [ "$state" != "true" ]; then
     log "ERROR: container exited during setup. Last logs:"
-    docker logs --tail 120 zankyo-win11 || true
+    docker logs --tail 120 kaito-win11 || true
     exit 1
   fi
 
@@ -196,11 +196,11 @@ while :; do
   tick=$((tick + 1))
   if [ $((tick % 10)) -eq 0 ]; then
     log "Still installing/booting... last container log lines:"
-    docker logs --tail 5 zankyo-win11 2>/dev/null || true
+    docker logs --tail 5 kaito-win11 2>/dev/null || true
   fi
   if [ "$(date +%s)" -ge "$deadline" ]; then
     log "ERROR: timed out after ${WAIT_MINUTES} minutes waiting for RDP. Last logs:"
-    docker logs --tail 200 zankyo-win11 || true
+    docker logs --tail 200 kaito-win11 || true
     exit 1
   fi
   sleep 30

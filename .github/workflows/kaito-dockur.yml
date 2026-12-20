@@ -6,7 +6,7 @@
 # inputs (runner, runtimes, fps_boost, xydesk, grafis, microphone,
 # devtools, ...) must be updated.
 # Access: tailscale (private, default) | bore | ngrok (public, opt-in).
-name: Zankyo - Dockur
+name: Kaito - Dockur
 
 on:
   workflow_dispatch:
@@ -19,12 +19,12 @@ on:
       hostname:
         description: 'VM hostname'
         required: false
-        default: 'zankyodockur'
+        default: 'kaitodockur'
         type: string
       rdp_user:
         description: 'RDP username'
         required: false
-        default: 'zankyo'
+        default: 'kaito'
         type: string
       access:
         description: 'Access: private or public'
@@ -139,8 +139,8 @@ jobs:
     timeout-minutes: 360
     env:
       DUR: ${{ inputs.duration_minutes || '350' }}
-      VM_HOSTNAME: ${{ inputs.hostname || 'zankyodockur' }}
-      RDP_USER: ${{ inputs.rdp_user || 'zankyo' }}
+      VM_HOSTNAME: ${{ inputs.hostname || 'kaitodockur' }}
+      RDP_USER: ${{ inputs.rdp_user || 'kaito' }}
       RDP_PASSWORD: ${{ secrets.RDP_PASSWORD }}
       WINDOWS_PRODUCT_KEY: ${{ secrets.WINDOWS_PRODUCT_KEY }}
       ACCESS: ${{ inputs.access || 'tailscale' }}
@@ -211,7 +211,7 @@ jobs:
         if: ${{ always() }}
         shell: bash
         continue-on-error: true
-        run: docker stop --time 30 zankyo-win11 || true
+        run: docker stop --time 30 kaito-win11 || true
 
       - name: Capture Dockur snapshot release (if requested)
         if: ${{ always() && inputs.dockur_capture_snapshot != 'no' && inputs.dockur_capture_snapshot != 'false' && inputs.dockur_capture_snapshot != '0' }}
@@ -296,7 +296,7 @@ jobs:
                 dockur_snapshot: $snapshot, dockur_snapshot_tag: $snap_tag,
                 public_port: $port, auto_extend: $extend
               }}' >"$PAYLOAD"
-            gh api -X POST "repos/${GITHUB_REPOSITORY}/actions/workflows/zankyo-dockur.yml/dispatches" \
+            gh api -X POST "repos/${GITHUB_REPOSITORY}/actions/workflows/kaito-dockur.yml/dispatches" \
               --input "$PAYLOAD" >/dev/null 2>&1 \
               && echo 'Next session scheduled automatically (this session data is already saved).' \
               || echo 'Auto-renew skipped: dispatch failed.'

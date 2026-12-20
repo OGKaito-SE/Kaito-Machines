@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Zankyo-VM: expose the Dockur Windows host port 3389 on Linux runners.
+# Kaito-Machine: expose the Dockur Windows host port 3389 on Linux runners.
 # MODE is $ACCESS: tailscale (private, default) | bore (public, no token)
 # | ngrok (public, needs NGROK_AUTH_TOKEN secret).
 # bore.pub is a free relay with no SLA and known outages: if bore is
@@ -23,7 +23,7 @@ write_status() {
   if command -v jq >/dev/null 2>&1; then
     jq -n \
       --arg mode "$MODE" --arg address "$address" --arg host "$host" \
-      --argjson port "$hostport" --arg user "${RDP_USER:-zankyo}" \
+      --argjson port "$hostport" --arg user "${RDP_USER:-kaito}" \
       --arg run "${GITHUB_RUN_ID:-}" --argjson rid "${GITHUB_RUN_ID:-0}" \
       --arg expires "$expiry" \
       '{
@@ -44,7 +44,7 @@ write_status() {
     {
       echo "### RDP access ready ($MODE)"
       echo "- Address: $address"
-      echo "- Username: ${RDP_USER:-zankyo}"
+      echo "- Username: ${RDP_USER:-kaito}"
       echo "- Password: the RDP_PASSWORD secret (never printed here)"
     } >>"$GITHUB_STEP_SUMMARY"
   fi
@@ -199,9 +199,9 @@ case "$MODE" in
       done
       [ "$TS_UP" = "1" ] || fallback_to_ngrok_or_exit "tailscaled failed to start (see .access/tailscaled.log)"
     fi
-    HN="${VM_HOSTNAME:-zankyodockur}"
+    HN="${VM_HOSTNAME:-kaitodockur}"
     HN="$(printf '%s' "$HN" | tr -cd 'A-Za-z0-9-' | cut -c1-60)"
-    [ -n "$HN" ] || HN="zankyodockur"
+    [ -n "$HN" ] || HN="kaitodockur"
     if ! sudo tailscale up --auth-key="$TAILSCALE_AUTH_KEY" --hostname="$HN" \
       --accept-dns=false --accept-routes=false --timeout=90s; then
       fallback_to_ngrok_or_exit "tailscale up failed"

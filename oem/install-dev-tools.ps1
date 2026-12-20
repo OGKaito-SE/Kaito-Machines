@@ -1,4 +1,4 @@
-# Zankyo-VM: install dev tools (Git, Python, Node.js LTS, VS Code) in the guest.
+# Kaito-Machine: install dev tools (Git, Python, Node.js LTS, VS Code) in the guest.
 # Git/Python/Node are pinned below; VS Code is intentionally NOT pinned -
 # it resolves to the exact latest stable build at install time (see below).
 # Runs from C:\OEM\install.bat during Dockur's final Setup step, but only

@@ -1,4 +1,7 @@
-# Zankyo-VM Changelog
+# Kaito-Machine Changelog
+
+## 2026-12-19 — Kaito rebrand
+- **Renamed branding from Zankyo-VM to Kaito-Machine:** README/docs titles, workflow name (**Kaito - Dockur**) and file (`.github/workflows/kaito-dockur.yml`), default guest username (`kaito`), default hostname (`kaitodockur`), Docker container (`kaito-win11`), script/OEM headers, guest wallpaper folder (`C:\Windows\Web\Wallpaper\Kaito-Machine`) and Default-profile registry hive (`KaitoMachineDefault`), and the tunnel-check User-Agent. Upstream attribution in `LICENSE`/`FORK-GUIDE.md` and the historical entries below are kept as-is; the functional `rdpfree-workflow-schema` marker is also kept for client compatibility.
 
 ## 2026-12-17 — Preflight, pinning, snapshot key/versioning, dev tools, VS Code latest
 - **Fail-fast preflight** (`scripts/linux/preflight-check.sh`): verifies `RDP_PASSWORD` and the chosen access mode's secret before snapshot restore/install, instead of failing after a 30–90 minute Windows install. Also validates boolean-ish inputs consistently (`auto_extend` empty no longer auto-renews; capture empty matches the documented default `yes`).

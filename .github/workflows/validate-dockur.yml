@@ -4,14 +4,14 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - '.github/workflows/zankyo-dockur.yml'
+      - '.github/workflows/kaito-dockur.yml'
       - '.github/workflows/validate-dockur.yml'
       - 'scripts/linux/**'
       - 'oem/**'
       - 'tools/**'
   pull_request:
     paths:
-      - '.github/workflows/zankyo-dockur.yml'
+      - '.github/workflows/kaito-dockur.yml'
       - '.github/workflows/validate-dockur.yml'
       - 'scripts/linux/**'
       - 'oem/**'

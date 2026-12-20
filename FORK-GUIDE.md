@@ -1,10 +1,10 @@
-# Creating or updating a Zankyo-VM repository
+# Creating or updating a Kaito-Machine repository
 
 Credit: KallAncrit. Follow the [active README](README.md). This template is
-**Windows 11 Dockur only** (`.github/workflows/zankyo-dockur.yml`, schema 10) — there
+**Windows 11 Dockur only** (`.github/workflows/kaito-dockur.yml`, schema 10) — there
 is no native Windows runner path anymore.
 
-1. Use the `xykal/Zankyo-VM` template with a repository name of your choice.
+1. Fork this repository (or use it as a template) with a name of your choice. Upstream origin: the `xykal/Zankyo-VM` template.
 2. Enable Actions, then fill `RDP_PASSWORD` in Actions secrets (plus `TAILSCALE_AUTH_KEY` for the default private access, or `NGROK_AUTH_TOKEN` if you pick `access=ngrok`; optionally `SNAPSHOT_KEY` to encrypt snapshots independently of `RDP_PASSWORD`). A preflight step fails fast if a required secret is missing.
 3. Default access is Tailscale: log the phone/PC into the same tailnet and allow TCP 3389 in the tailnet ACL. `bore`/`ngrok` modes are public — anyone who learns the address can reach the RDP login screen.
 4. Pick settings (`duration_minutes`, `access`, Dockur sizing, optional snapshot) and start the session. Do not print or save the password as a public artifact.

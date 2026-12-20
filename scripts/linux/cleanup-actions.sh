@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Zankyo-VM: delete a few old completed runs of zankyo-dockur.yml, keeping the
+# Kaito-Machine: delete a few old completed runs of kaito-dockur.yml, keeping the
 # newest KEEP runs. Best-effort; the workflow step is continue-on-error.
 set -uo pipefail
 
 export GH_TOKEN="${GH_TOKEN:-${GITHUB_TOKEN:-}}"
 REPO="${GITHUB_REPOSITORY:?GITHUB_REPOSITORY is required}"
-WF="zankyo-dockur.yml"
+WF="kaito-dockur.yml"
 KEEP="${KEEP_RUNS:-5}"
 MAX_DELETE="${CLEANUP_MAX:-3}"
 case "$KEEP" in ''|*[!0-9]*) KEEP=5 ;; esac

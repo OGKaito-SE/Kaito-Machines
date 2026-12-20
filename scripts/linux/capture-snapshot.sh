@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Zankyo-VM: pack the installed Dockur Windows disk (win11-storage/)
+# Kaito-Machine: pack the installed Dockur Windows disk (win11-storage/)
 # into split release assets so later runs can boot it via
 # restore-snapshot.sh instead of downloading the ISO + running Setup.
 #
@@ -44,7 +44,7 @@ else
 fi
 : "${GITHUB_REPOSITORY:?GITHUB_REPOSITORY is required}"
 
-docker stop --time 30 zankyo-win11 >/dev/null 2>&1 || true
+docker stop --time 30 kaito-win11 >/dev/null 2>&1 || true
 
 if ! compgen -G "$STORAGE/*.img" >/dev/null && ! compgen -G "$STORAGE/*.qcow2" >/dev/null; then
   log "ERROR: no disk image in win11-storage; nothing to capture."

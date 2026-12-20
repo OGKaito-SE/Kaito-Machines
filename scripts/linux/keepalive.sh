@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Zankyo-VM: hold a Dockur Windows session alive on a Linux runner.
+# Kaito-Machine: hold a Dockur Windows session alive on a Linux runner.
 # Blocks until DUR minutes elapse, healing the container if it exits.
 set -u
 
@@ -57,10 +57,10 @@ tick=0
 while [ "$(date +%s)" -lt "$end" ]; do
   tick=$((tick + 1))
 
-  state="$(docker inspect -f '{{.State.Running}}' zankyo-win11 2>/dev/null || echo false)"
+  state="$(docker inspect -f '{{.State.Running}}' kaito-win11 2>/dev/null || echo false)"
   if [ "$state" != "true" ]; then
     log "Container not running; restarting..."
-    docker start zankyo-win11 >/dev/null 2>&1 || true
+    docker start kaito-win11 >/dev/null 2>&1 || true
   fi
 
   if [ $((tick % 5)) -eq 0 ]; then

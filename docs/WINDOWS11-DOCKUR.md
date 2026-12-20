@@ -10,8 +10,8 @@ left in this repository.
 | Input | Default | Meaning |
 |---|---|---|
 | `duration_minutes` | `350` | Session length after setup |
-| `hostname` | `zankyodockur` | VM/tailnet hostname prefix |
-| `rdp_user` | `zankyo` | Guest username |
+| `hostname` | `kaitodockur` | VM/tailnet hostname prefix |
+| `rdp_user` | `kaito` | Guest username |
 | `access` | `tailscale` | `tailscale` \| `bore` \| `ngrok` |
 | `win11_version` | `11` | Dockur `VERSION`: `11` (Pro), `11e` (Win11 Enterprise Evaluation, 90 days, no key), `2022`, or `2025` (Server evaluations) |
 | `dockur_ram` | `8G` | Dockur `RAM_SIZE` |

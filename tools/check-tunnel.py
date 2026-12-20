@@ -16,7 +16,7 @@ def get(url, tries=3):
 
         try:
 
-            req = urllib.request.Request(url, headers={'Accept':'application/json','User-Agent':'Zankyo-VM-check'})
+            req = urllib.request.Request(url, headers={'Accept':'application/json','User-Agent':'Kaito-Machine-check'})
 
             return json.loads(urllib.request.urlopen(req, timeout=30).read())
 

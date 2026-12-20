@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Zankyo-VM: publish out/rdp-status.json to the `status` branch of this
+# Kaito-Machine: publish out/rdp-status.json to the `status` branch of this
 # repo (rdp-status.json + out/rdp-status.json) via the Contents API.
 # The file is written by setup-access.sh and contains no secrets.
 set -euo pipefail
