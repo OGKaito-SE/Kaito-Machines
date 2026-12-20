@@ -1,4 +1,6 @@
-# Kaito-Machine
+<div align="center">
+<img width="100%" alt="Kaito-Machine" src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=12,20,35&height=220&section=header&text=Kaito-Machine&fontSize=70&fontColor=ffffff&animation=twinkling&fontAlignY=38&desc=Windows%20%7C%20macOS%20%7C%20Linux&descAlignY=58&descSize=19"/>
+</div>
 
 Run Windows 11 in Docker on a GitHub runner, then connect to it with RDP.
 Access is private by default (Tailscale). Public access is optional.
