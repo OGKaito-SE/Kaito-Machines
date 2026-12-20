@@ -1,27 +1,12 @@
 #!/usr/bin/env bash
-# Kaito-Machine: pack the installed Dockur Windows disk (win11-storage/)
-# into split release assets so later runs can boot it via
-# restore-snapshot.sh instead of downloading the ISO + running Setup.
-#
-# SECURITY: the snapshot is a full disk image (user data, credentials,
-# browser state), AES-256-CBC encrypted with the SNAPSHOT_KEY secret
-# (PBKDF2, 200k iterations; legacy fallback: RDP_PASSWORD) before upload.
-# Still upload it ONLY to a PRIVATE repository release and treat the assets
-# like a password. Clean the guest before capturing.
 set -euo pipefail
 
 log() { printf '[%s UTC] [capture] %s\n' "$(date -u +%H:%M:%S)" "$*"; }
 
-# Defaults so length checks are safe under set -u (note: ${#VAR:-} is a
-# bad substitution in bash; default first, then measure).
 RDP_PASSWORD="${RDP_PASSWORD:-}"
 SNAPSHOT_KEY="${SNAPSHOT_KEY:-}"
 
 TAG_PREFIX="${DOCKUR_SNAPSHOT_TAG:-win11-snapshot-v1}"
-# Every capture publishes a NEW timestamped release under this prefix and
-# never overwrites the previous snapshot, so a failed upload cannot lose
-# the last good snapshot. dockur_snapshot=auto uses the newest release;
-# pin a full tag with release:<tag> to boot a specific capture.
 TAG="${TAG_PREFIX}-$(date -u +%Y%m%d%H%M%S)"
 STORAGE="$GITHUB_WORKSPACE/win11-storage"
 OUT="$GITHUB_WORKSPACE/.snapshot-out"
@@ -31,7 +16,6 @@ command -v gh >/dev/null 2>&1 || { log "ERROR: gh CLI not found on this runner."
 export GH_TOKEN="${GH_TOKEN:-${GITHUB_TOKEN:-}}"
 [ -n "$GH_TOKEN" ] || { log "ERROR: GITHUB_TOKEN missing for release upload."; exit 1; }
 command -v openssl >/dev/null 2>&1 || { log "ERROR: openssl not found on this runner."; exit 1; }
-# Encryption key: dedicated SNAPSHOT_KEY when set, else legacy RDP_PASSWORD.
 if [ -n "${SNAPSHOT_KEY:-}" ]; then
   [ "${#SNAPSHOT_KEY}" -ge 8 ] || { log "ERROR: SNAPSHOT_KEY secret is shorter than 8 characters; refusing to capture."; exit 1; }
   KEY_ENV="SNAPSHOT_KEY"
@@ -70,9 +54,6 @@ ARCHIVE="$ENC"
 (cd "$OUT" && sha256sum win11-storage.tar.zst.enc >win11-storage.tar.zst.enc.sha256)
 log "Encrypted archive: $(du -h "$ARCHIVE" | cut -f1) (sha256 recorded)"
 
-# Release assets are capped at 2 GB; 1900 MiB parts stay safely below.
-# 3-digit suffixes (part-000...) keep >99 parts sortable on restore;
-# restore accepts any digit count, so older 2-digit snapshots still work.
 split -b 1900M -d -a 3 "$ARCHIVE" "$OUT/win11-storage.tar.zst.enc.part-"
 rm -f "$ARCHIVE"
 
@@ -93,8 +74,6 @@ else
     --notes "ENCRYPTED (AES-256-CBC, SNAPSHOT_KEY secret; legacy captures used RDP_PASSWORD) pre-installed Windows 11 disk for runner=windows-11-dockur (dockur_snapshot=release:${TAG}). CONTAINS USER DATA - keep this repository PRIVATE."
 fi
 
-# Verify the upload actually landed before marking success: a failed
-# upload must be loud (step error), not a silently green end-of-session.
 ASSETS="$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${TAG}" \
   --jq '[.assets[].name] | join(" ")' 2>/dev/null || echo "")"
 case " $ASSETS " in

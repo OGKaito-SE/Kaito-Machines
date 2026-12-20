@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Kaito-Machine: delete a few old completed runs of kaito-dockur.yml, keeping the
-# newest KEEP runs. Best-effort; the workflow step is continue-on-error.
 set -uo pipefail
 
 export GH_TOKEN="${GH_TOKEN:-${GITHUB_TOKEN:-}}"

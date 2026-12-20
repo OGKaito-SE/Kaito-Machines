@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# Kaito-Machine: publish out/rdp-status.json to the `status` branch of this
-# repo (rdp-status.json + out/rdp-status.json) via the Contents API.
-# The file is written by setup-access.sh and contains no secrets.
 set -euo pipefail
 
 export GH_TOKEN="${GH_TOKEN:-${GITHUB_TOKEN:-}}"
@@ -11,7 +8,6 @@ FILE="$GITHUB_WORKSPACE/out/rdp-status.json"
 
 log() { printf '[%s UTC] [publish-status] %s\n' "$(date -u +%H:%M:%S)" "$*"; }
 
-# jq builds/validates every payload below; install it if missing.
 if ! command -v jq >/dev/null 2>&1; then
   log "Installing jq..."
   sudo apt-get update -qq && sudo apt-get install -y -qq jq
@@ -20,8 +16,6 @@ fi
 [ -f "$FILE" ] || { log "No $FILE; skipping publish."; exit 0; }
 jq empty "$FILE"
 
-# STATUS_ACTIVE=false republishes the same status with active:false (the
-# workflow runs this at session end so dashboards stop showing a dead VM).
 PUBLISH_FILE="$FILE"
 if [ "${STATUS_ACTIVE:-true}" = "false" ]; then
   TMP_PUBLISH_FILE="$(mktemp)"

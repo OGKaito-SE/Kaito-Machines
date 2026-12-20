@@ -1,14 +1,9 @@
 #!/usr/bin/env bash
-# Kaito-Machine: fail-fast secret/input check. Runs before the snapshot restore
-# and Windows install so a missing secret fails in seconds instead of after
-# a 30-90 minute install. Never prints secret values (presence only).
 set -euo pipefail
 
 log() { printf '[%s UTC] [preflight] %s\n' "$(date -u +%H:%M:%S)" "$*"; }
 fail() { log "ERROR: $*"; exit 1; }
 
-# Defaults so length checks are safe under set -u (note: ${#VAR:-} is a
-# bad substitution in bash; default first, then measure).
 RDP_PASSWORD="${RDP_PASSWORD:-}"
 SNAPSHOT_KEY="${SNAPSHOT_KEY:-}"
 TAILSCALE_AUTH_KEY="${TAILSCALE_AUTH_KEY:-}"
@@ -38,8 +33,6 @@ case "$ACCESS_MODE" in
     ;;
 esac
 
-# Optional snapshot encryption key: when set it must be usable; when unset,
-# capture/restore fall back to the legacy RDP_PASSWORD-derived key.
 if [ -n "${SNAPSHOT_KEY:-}" ] && [ "${#SNAPSHOT_KEY}" -lt 8 ]; then
   fail "SNAPSHOT_KEY secret is set but shorter than 8 characters. Use a longer value, or remove SNAPSHOT_KEY to fall back to the legacy RDP_PASSWORD snapshot key."
 fi

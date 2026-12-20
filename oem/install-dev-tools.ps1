@@ -1,11 +1,3 @@
-# Kaito-Machine: install dev tools (Git, Python, Node.js LTS, VS Code) in the guest.
-# Git/Python/Node are pinned below; VS Code is intentionally NOT pinned -
-# it resolves to the exact latest stable build at install time (see below).
-# Runs from C:\OEM\install.bat during Dockur's final Setup step, but only
-# when the host staged-check sentinel dev-tools.enabled exists in C:\OEM
-# (workflow input dev_tools=basic, fresh installs only).
-# Best-effort: per-tool failures are logged and skipped; never fail the
-# Windows installation. Versions+SHA256 are pinned - bump deliberately.
 $ErrorActionPreference = 'Continue'
 $ProgressPreference = 'SilentlyContinue'
 try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 } catch { }
@@ -88,10 +80,6 @@ try {
     }
   }
 
-  # VS Code: exact latest stable, resolved at install time (never pinned).
-  # Microsoft's update service 302-redirects win32-x64-user/stable to the
-  # versioned installer and sends its SHA256 in the X-SHA256 header; parse
-  # both with curl.exe (built into Windows 11), then verify the download.
   try {
     $vsHeaders = & curl.exe -sI 'https://update.code.visualstudio.com/latest/win32-x64-user/stable' 2>$null
     $vsLocation = (($vsHeaders | Where-Object { $_ -match '^Location:\s*(.+)$' } | Select-Object -First 1) -replace '^Location:\s*', '').Trim()

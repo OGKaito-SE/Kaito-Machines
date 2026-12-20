@@ -1,26 +1,8 @@
 #!/usr/bin/env bash
-# Kaito-Machine: restore a pre-installed Dockur Windows disk into
-# $GITHUB_WORKSPACE/win11-storage so setup-win11-dockur.sh boots it
-# directly (no ISO download, no Windows Setup) on every run.
-#
-# $DOCKUR_SNAPSHOT forms:
-#   auto           latest release (newest first) that carries snapshot
-#                  assets; if none exists, fresh install (exit 0)
-#   release:<tag>  assets named win11-storage.tar.zst.enc[.part-NNN] (+ optional
-#                  win11-storage.tar.zst.enc.sha256), AES-256 encrypted with
-#                  the SNAPSHOT_KEY secret (legacy captures: RDP_PASSWORD),
-#                  on release <tag> of THIS repo. Legacy unencrypted
-#                  win11-storage.tar.zst[.part-NNN] assets also work.
-#   release        same, tag = $DOCKUR_SNAPSHOT_TAG (default win11-snapshot-v1)
-#   https://...    direct archive URL (.tar.zst/.tar.gz/.tgz/.7z/.zip, or the
-#                  same + .enc suffix for the encrypted form)
-# Empty = fresh install, nothing to do.
 set -euo pipefail
 
 log() { printf '[%s UTC] [snapshot] %s\n' "$(date -u +%H:%M:%S)" "$*"; }
 
-# Defaults so length checks are safe under set -u (note: ${#VAR:-} is a
-# bad substitution in bash; default first, then measure).
 RDP_PASSWORD="${RDP_PASSWORD:-}"
 SNAPSHOT_KEY="${SNAPSHOT_KEY:-}"
 
@@ -37,13 +19,11 @@ if ! command -v zstd >/dev/null 2>&1; then
   sudo apt-get update -qq && sudo apt-get install -y -qq zstd
 fi
 
-# jq parses every release lookup below; install it if the runner lacks it.
 if ! command -v jq >/dev/null 2>&1; then
   log "Installing jq..."
   sudo apt-get update -qq && sudo apt-get install -y -qq jq
 fi
 
-# Refuse to extract over an existing disk inside the same run.
 if compgen -G "$STORAGE/*.img" >/dev/null || compgen -G "$STORAGE/*.qcow2" >/dev/null; then
   log "Storage already contains a disk image; keeping it."
   exit 0
@@ -71,15 +51,11 @@ extract_archive() {
       tar -xpf "$archive" -C "$STORAGE" --no-same-owner
       ;;
     *)
-      # Unknown extension: let tar auto-detect compression. Inputs here are
-      # the assembled release file (always names win11-storage.tar.zst).
       tar -xpf "$archive" -C "$STORAGE" --no-same-owner
       ;;
   esac
 }
 
-# Decrypt an AES-256-CBC snapshot: SNAPSHOT_KEY first, then the legacy
-# RDP_PASSWORD-derived key used by captures before SNAPSHOT_KEY existed.
 decrypt_archive() {
   local src_file="$1" dst_file="$2"
   if [ -n "${SNAPSHOT_KEY:-}" ]; then
@@ -107,7 +83,6 @@ case "$SNAPSHOT" in
         log "Could not list releases; starting fresh install."
         exit 0
       fi
-      # API returns newest-first; take the first release carrying snapshot assets.
       REL_JSON="$(printf '%s' "$CANDIDATES" | jq -c '
         [.[] | select([.assets[].name
           | test("^win11-storage\\.tar\\.zst(\\.enc)?(\\.part-[0-9]+)?$")] | any)]
@@ -128,8 +103,6 @@ case "$SNAPSHOT" in
         "https://api.github.com/repos/${GITHUB_REPOSITORY}/releases/tags/${TAG}")"
     fi
 
-    # Downloads+assembles+verifies one asset family. Returns 1 when the
-    # release has no assets matching $1 (so the caller can try the next).
     download_assets() {
       local regex="$1" outname="$2" sha_name="$3"
       local names=() name url

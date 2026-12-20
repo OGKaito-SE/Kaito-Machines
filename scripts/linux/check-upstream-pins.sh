@@ -1,11 +1,4 @@
 #!/usr/bin/env bash
-# Kaito-Machine: compare every pinned upstream (Dockur digest, bore/ngrok/
-# Tailscale downloads, Git/Python/Node versions) against upstream reality.
-# Exit 1 + a list when drift is confirmed; fetch failures are warnings only
-# (a network blip must not look like drift). With DRIFT_OPEN_ISSUE=1 and a
-# GH_TOKEN it opens one "[upstream-drift]" issue when drift is found and no
-# open issue with that title exists. Runs weekly via
-# .github/workflows/upstream-drift-check.yml.
 set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -29,7 +22,6 @@ command -v jq >/dev/null 2>&1 || { warn "jq unavailable; skipping drift check (c
 extract() { grep -oE "$2" "$1" 2>/dev/null | head -n1 || true; }
 
 check_hash_download() {
-  # $1 label, $2 url, $3 pinned sha256
   local label="$1" url="$2" pinned="$3" outfile="$TMP/dl.bin" actual
   if [ -z "$url" ] || [ -z "$pinned" ]; then warn "$label: could not extract pinned url/sha from repo; skipping."; return; fi
   if ! curl -fsSL --retry 2 --max-time 300 -o "$outfile" "$url"; then
@@ -43,7 +35,6 @@ check_hash_download() {
   fi
 }
 
-# --- Dockur image digest ---
 PINNED_DOCKUR="$(extract scripts/linux/setup-win11-dockur.sh 'dockurr/windows@sha256:[a-f0-9]{64}' | sed 's/.*@//')"
 LATEST_DOCKUR="$(curl -fsSL --retry 2 --max-time 60 https://hub.docker.com/v2/repositories/dockurr/windows/tags/latest 2>/dev/null | jq -r '.digest // empty' | tr -d '\r' || true)"
 if [ -n "$PINNED_DOCKUR" ] && [ -n "$LATEST_DOCKUR" ]; then
@@ -56,17 +47,14 @@ else
   warn "dockurr/windows: could not resolve pinned/latest digest (pinned=$PINNED_DOCKUR latest=$LATEST_DOCKUR)"
 fi
 
-# --- bore (pinned asset integrity) ---
 BORE_SHA="$(extract scripts/linux/setup-access.sh 'bore_sha256="[a-f0-9]{64}"' | cut -d'"' -f2)"
 BORE_URL="$(extract scripts/linux/setup-access.sh 'https://github\.com/ekzhang/bore/releases/download/[^"]+')"
 check_hash_download "bore v0.6.0 asset" "$BORE_URL" "$BORE_SHA"
 
-# --- ngrok (stable channel hash) ---
 NGROK_SHA="$(extract scripts/linux/setup-access.sh 'NGROK_SHA256="[a-f0-9]{64}"' | cut -d'"' -f2)"
 NGROK_URL="$(extract scripts/linux/setup-access.sh 'https://bin\.equinox\.io/[^" ]+')"
 check_hash_download "ngrok stable" "$NGROK_URL" "$NGROK_SHA"
 
-# --- Tailscale (pinned version integrity + newer release available?) ---
 TS_PINNED_VER="$(extract scripts/linux/setup-access.sh 'TAILSCALE_VERSION="[0-9.]+"' | cut -d'"' -f2)"
 TS_PINNED_SHA="$(extract scripts/linux/setup-access.sh 'TAILSCALE_SHA256="[a-f0-9]{64}"' | cut -d'"' -f2)"
 if [ -n "$TS_PINNED_VER" ]; then
@@ -85,7 +73,6 @@ else
   warn "Tailscale: pinned version not found in setup-access.sh"
 fi
 
-# --- Git for Windows (newer release available?) ---
 GIT_PINNED_FILE="$(extract oem/install-dev-tools.ps1 'Git-[0-9.]+-64-bit\.exe')"
 GIT_PINNED_VER="$(printf '%s' "$GIT_PINNED_FILE" | sed 's/Git-//; s/-64-bit\.exe//')"
 GIT_LATEST_TAG="$(curl -fsSL --retry 2 --max-time 60 https://api.github.com/repos/git-for-windows/git/releases/latest 2>/dev/null | jq -r '.tag_name // empty' | tr -d '\r' || true)"
@@ -100,7 +87,6 @@ else
   warn "Git for Windows: could not resolve pinned/latest version"
 fi
 
-# --- Node.js LTS (newer release available?) ---
 NODE_PINNED_FILE="$(extract oem/install-dev-tools.ps1 'node-v[0-9.]+-x64\.msi')"
 NODE_PINNED_VER="$(printf '%s' "$NODE_PINNED_FILE" | sed 's/node-//; s/-x64\.msi//')"
 NODE_LATEST_VER="$(curl -fsSL --retry 2 --max-time 60 https://nodejs.org/dist/index.json 2>/dev/null | jq -r '[.[] | select(.lts)][0].version // empty' | tr -d '\r' || true)"
@@ -114,7 +100,6 @@ else
   warn "Node.js: could not resolve pinned/latest LTS version"
 fi
 
-# --- Python (newer release with a Windows installer available?) ---
 PY_PINNED_FILE="$(extract oem/install-dev-tools.ps1 'python-[0-9.]+-amd64\.exe')"
 PY_PINNED_VER="$(printf '%s' "$PY_PINNED_FILE" | sed 's/python-//; s/-amd64\.exe//')"
 PY_LATEST_VER=""
@@ -134,7 +119,6 @@ else
   warn "Python: could not resolve pinned/latest usable version"
 fi
 
-# --- Report ---
 if [ "${#DRIFT[@]}" -eq 0 ]; then
   log "All pins current. No drift detected."
   exit 0

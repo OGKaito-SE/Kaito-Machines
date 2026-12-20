@@ -2,10 +2,6 @@ name: Upstream pin drift check
 
 on:
   schedule:
-    # Weekly (Mondays 06:00 UTC): compare pinned Dockur/bore/ngrok/
-    # Tailscale/Git/Python/Node versions+hashes against upstream reality.
-    # scripts/linux/check-upstream-pins.sh exits 1 and opens one
-    # "[upstream-drift]" issue when drift is confirmed.
     - cron: '0 6 * * 1'
   workflow_dispatch:
 

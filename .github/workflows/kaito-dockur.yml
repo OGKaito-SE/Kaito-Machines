@@ -1,11 +1,4 @@
 # rdpfree-workflow-schema: 10
-# Windows 11 Dockur only: an ubuntu-latest runner boots real Windows 11
-# inside the dockurr/windows Docker container (scripts/linux/).
-# Native Windows runners (windows-2022/2025/latest) and all PowerShell
-# provisioning scripts were removed. Old clients that still send removed
-# inputs (runner, runtimes, fps_boost, xydesk, grafis, microphone,
-# devtools, ...) must be updated.
-# Access: tailscale (private, default) | bore | ngrok (public, opt-in).
 name: Kaito - Dockur
 
 on:
@@ -145,8 +138,6 @@ jobs:
       WINDOWS_PRODUCT_KEY: ${{ secrets.WINDOWS_PRODUCT_KEY }}
       ACCESS: ${{ inputs.access || 'tailscale' }}
       TAILSCALE_AUTH_KEY: ${{ secrets.TAILSCALE_AUTH_KEY }}
-      # Canonicalise boolean-ish inputs: external clients (dashboard) send
-      # true/false/1/0 while the choice inputs and scripts speak yes/no.
       AUTO_EXTEND: ${{ (inputs.auto_extend == 'yes' || inputs.auto_extend == 'true' || inputs.auto_extend == '1') && 'yes' || 'no' }}
       WIN11_VERSION: ${{ inputs.win11_version || '11' }}
       DOCKUR_RAM: ${{ inputs.dockur_ram || '8G' }}
@@ -251,10 +242,6 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          # Anti-Suspend Guard for new GitHub accounts: if the repo owner
-          # account is younger than 7 days, do not self-retrigger endlessly
-          # because GitHub automation flags it as a bot loop. Otherwise wait
-          # a polite random delay (15-25 seconds) before relaying.
           OWNER="${GITHUB_REPOSITORY%%/*}"
           ALLOW=1
           CREATED="$(gh api "users/${OWNER}" --jq .created_at 2>/dev/null || true)"
@@ -270,9 +257,6 @@ jobs:
           fi
           if [ "$ALLOW" -eq 1 ]; then
             sleep $((RANDOM % 11 + 15))
-            # If this session just captured a snapshot, relay into it
-            # automatically instead of forwarding the (empty) input that
-            # triggered a fresh install.
             SNAPSHOT_OUT="$DOCKUR_SNAPSHOT"
             if [ "$DOCKUR_CAPTURE_SNAPSHOT" = "yes" ] && [ -f "$GITHUB_WORKSPACE/.snapshot-captured" ]; then
               CAPTURED_TAG="$(cat "$GITHUB_WORKSPACE/.snapshot-captured" 2>/dev/null || true)"

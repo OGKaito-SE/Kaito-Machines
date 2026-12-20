@@ -1,11 +1,5 @@
 #!/usr/bin/env python3
 
-"""Check whether a tunnel host:port is reachable from the INTERNET (via check-host.net).
-
-Usage: python3 tools/check-tunnel.py bore.pub:36603
-
-This answers the question 'why can\'t my phone connect even though the VM self-test is OK?'"""
-
 import json, sys, time, urllib.request, urllib.parse
 
 

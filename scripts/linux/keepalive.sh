@@ -1,12 +1,8 @@
 #!/usr/bin/env bash
-# Kaito-Machine: hold a Dockur Windows session alive on a Linux runner.
-# Blocks until DUR minutes elapse, healing the container if it exits.
 set -u
 
 log() { printf '[%s UTC] [keepalive] %s\n' "$(date -u +%H:%M:%S)" "$*"; }
 
-# X.224 handshake probe (a bare TCP connect answers via the Docker proxy
-# even while Windows is still installing).
 rdp_handshake_ok() {
   python3 -c '
 import socket, sys
@@ -26,11 +22,6 @@ case "$DUR" in ''|*[!0-9]*) DUR=360 ;; esac
 [ "$DUR" -lt 10 ] && DUR=10
 [ "$DUR" -gt 360 ] && DUR=360
 
-# The job has a hard 360-minute limit and setup already consumed part of
-# it. Reserve time at the end for container stop + relay, and a full
-# hour when a snapshot capture was requested (pack + encrypt + upload
-# the disk) -- previously capture started with seconds left in the job
-# and was killed by the timeout before it could save anything.
 RESERVE=120
 case "${DOCKUR_CAPTURE_SNAPSHOT:-no}" in
   yes|true|1) RESERVE=3600 ;;

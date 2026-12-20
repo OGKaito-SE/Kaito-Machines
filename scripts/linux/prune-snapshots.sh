@@ -1,9 +1,4 @@
 #!/usr/bin/env bash
-# Kaito-Machine: prune old timestamped snapshot releases, keeping the newest
-# SNAPSHOT_KEEP (default 3) releases whose tag is $DOCKUR_SNAPSHOT_TAG or
-# starts with "$DOCKUR_SNAPSHOT_TAG-". Runs in the workflow only after a
-# successful capture (marker file present); the just-captured release is
-# always kept. Best-effort: the workflow step is continue-on-error.
 set -euo pipefail
 
 export GH_TOKEN="${GH_TOKEN:-${GITHUB_TOKEN:-}}"

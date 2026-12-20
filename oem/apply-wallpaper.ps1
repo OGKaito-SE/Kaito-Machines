@@ -1,6 +1,3 @@
-# Kaito-Machine: apply the pre-installed custom wallpaper inside the guest.
-# Runs from C:\OEM\install.bat during Dockur's final Setup step.
-# Best-effort: never fail the Windows installation.
 $ErrorActionPreference = 'Continue'
 $log = 'C:\OEM\apply-wallpaper.log'
 
@@ -11,7 +8,6 @@ function Log([string]$Msg) {
 }
 
 try {
-  # Host stages wallpaper.enabled only when custom_wallpaper != no.
   if (-not (Test-Path (Join-Path $PSScriptRoot 'wallpaper.enabled'))) {
     Log 'wallpaper.enabled not present (custom_wallpaper=no); skipping wallpaper.'
     exit 0
@@ -29,7 +25,6 @@ try {
   Copy-Item $src.FullName $dest -Force
   Log "Wallpaper copied to $dest"
 
-  # Lock-screen background (jpg only, best-effort).
   if ($src.Extension -in @('.jpg', '.jpeg')) {
     try {
       $lockDir = 'C:\Windows\System32\oobe\info\backgrounds'
@@ -49,7 +44,6 @@ try {
     Set-ItemProperty -Path $p -Name 'TileWallpaper' -Value '0' -Type String
   }
 
-  # Current user (live-apply when an interactive session exists).
   try {
     Set-WallpaperHive 'HKCU:'
     Add-Type -TypeDefinition @"
@@ -65,7 +59,6 @@ public class Wallpaper {
     Log 'Current-user wallpaper applied.'
   } catch { Log "Current-user wallpaper skipped: $($_.Exception.Message)" }
 
-  # Default profile hive, so future users inherit it.
   $loaded = $false
   try {
     if (-not (Test-Path 'HKU:\KaitoMachineDefault')) {

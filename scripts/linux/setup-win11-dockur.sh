@@ -1,14 +1,8 @@
 #!/usr/bin/env bash
-# Kaito-Machine: Windows 11 (Dockur) on a Linux GitHub runner.
-# Runs dockurr/windows (QEMU/KVM) detached, then waits until the guest
-# RDP port answers on the host. Credentials come from env/secrets only.
 set -euo pipefail
 
 log() { printf '[%s UTC] [win11-dockur] %s\n' "$(date -u +%H:%M:%S)" "$*"; }
 
-# Real RDP readiness: a bare TCP connect succeeds instantly against the
-# Docker port proxy long before the guest RDP stack exists. Require an
-# X.224 Connection Confirm (same handshake as lib-common.ps1).
 rdp_handshake_ok() {
   python3 -c '
 import socket, sys
@@ -33,8 +27,6 @@ USERNAME="$(printf '%s' "$USERNAME" | tr -cd 'A-Za-z0-9._-' | cut -c1-20)"
 PASSWORD="${RDP_PASSWORD:-}"
 WAIT_MINUTES="${DOCKUR_WAIT_MINUTES:-180}"
 
-# Pinned by digest so an upstream breaking change cannot silently alter
-# sessions. Bump deliberately (update digest after testing a new build).
 DOCKUR_IMAGE="dockurr/windows@sha256:16fd7c39a3e48bb946d29c59dc6015942e5b900a1fa5d7e5552053bfc48ee2ea"
 
 if [ "${#PASSWORD}" -lt 8 ]; then
@@ -42,15 +34,6 @@ if [ "${#PASSWORD}" -lt 8 ]; then
   exit 1
 fi
 
-# Optional legitimate product key (secret WINDOWS_PRODUCT_KEY); the value
-# is never printed. Without it Dockur installs with Microsoft's generic
-# setup key only, which does not activate Windows (Settings later shows
-# "Not active" / 0xC004F213). A real key matching the selected edition
-# (VERSION 11 = Windows 11 Pro; 2022/2025 = Windows Server eval) passed via
-# the Dockur KEY variable activates during a fresh install.
-# Evaluation editions need no key at all: VERSION 11e is the official
-# Windows 11 Enterprise Evaluation ISO (90 days); 2022/2025 likewise map
-# to Windows Server evaluations in Dockur.
 IS_EVAL=""
 case "$VERSION" in
   11e|11l|11i|10e|10l|10i|2025|2022|2019|2016) IS_EVAL=1 ;;
@@ -69,7 +52,6 @@ elif [ -n "${WINDOWS_PRODUCT_KEY:-}" ]; then
   fi
 fi
 
-# Keep the guest username out of reserved Windows account names.
 case "$(printf '%s' "$USERNAME" | tr '[:upper:]' '[:lower:]')" in
   administrator|guest|docker) USERNAME="kaito" ;;
 esac
@@ -92,8 +74,6 @@ fi
 
 mkdir -p "$GITHUB_WORKSPACE/win11-storage" "$GITHUB_WORKSPACE/win11-shared"
 
-# A restored snapshot (restore-snapshot.sh) already contains an installed
-# disk: boot it directly and skip the ISO download + Windows Setup.
 EXISTING_DISK=""
 if compgen -G "$GITHUB_WORKSPACE/win11-storage/*.img" >/dev/null \
   || compgen -G "$GITHUB_WORKSPACE/win11-storage/*.qcow2" >/dev/null; then
@@ -101,12 +81,6 @@ if compgen -G "$GITHUB_WORKSPACE/win11-storage/*.img" >/dev/null \
   log "Existing Windows disk found in win11-storage; booting snapshot (no ISO download/install)."
 fi
 
-# Fresh installs only: stage a copy of the repo OEM folder at /oem. Dockur
-# copies it to C:\OEM in the guest and runs install.bat at the final Setup
-# step (wallpaper, and dev tools when enabled).
-# Guest scripts gate themselves on sentinel files the stage adds below:
-# wallpaper.enabled (custom_wallpaper != no) and dev-tools.enabled
-# (dev_tools=basic). Snapshot boots already carry their baked-in state.
 OEM_ARGS=()
 OEM_SRC=""
 if [ -z "$EXISTING_DISK" ]; then

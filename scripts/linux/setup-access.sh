@@ -1,10 +1,4 @@
 #!/usr/bin/env bash
-# Kaito-Machine: expose the Dockur Windows host port 3389 on Linux runners.
-# MODE is $ACCESS: tailscale (private, default) | bore (public, no token)
-# | ngrok (public, needs NGROK_AUTH_TOKEN secret).
-# bore.pub is a free relay with no SLA and known outages: if bore is
-# unreachable after retries, fall back to tailscale, then ngrok, when
-# their secrets are set, instead of failing the whole session.
 set -euo pipefail
 
 log() { printf '[%s UTC] [access] %s\n' "$(date -u +%H:%M:%S)" "$*"; }
@@ -51,8 +45,6 @@ write_status() {
   log "Access ready: $address (mode=$MODE, local port $LOCAL_PORT)"
 }
 
-# X.224 handshake probe (bare TCP connect answers via the Docker proxy
-# even while the guest is still installing).
 tcp_ready() {
   python3 -c '
 import socket, sys
@@ -67,11 +59,6 @@ except Exception:
 ' 2>/dev/null
 }
 
-# Bore install: pinned v0.6.0 binary first (the previous "latest release"
-# grep required "linux" BEFORE "x86_64" in the URL, but the asset is
-# bore-v0.6.0-x86_64-unknown-linux-musl.tar.gz, so it never matched and
-# always fell through to a slow cargo build). Latest-release lookup and
-# cargo remain as fallbacks. Sets BIN; returns non-zero on failure.
 install_bore() {
   BIN="$WORK/bore"
   [ -x "$BIN" ] && return 0
@@ -97,9 +84,6 @@ install_bore() {
   [ -n "$BIN" ] && [ -x "$BIN" ]
 }
 
-# Reachability probe for bore.pub:7835 (the bore control port). Logs why a
-# bore attempt is likely to fail (DNS vs TCP timeout); informative only -
-# the bore binary is still tried on every attempt.
 bore_probe() {
   local ip
   ip="$(getent hosts bore.pub 2>/dev/null | awk '{print $1; exit}' || true)"
@@ -115,8 +99,6 @@ bore_probe() {
   return 1
 }
 
-# Bore connection: up to 5 attempts with backoff (bore.pub has outages).
-# Returns 1 instead of exiting so the caller can fall back to another mode.
 try_bore() {
   local attempt addr pid delay
   local bore_attempts=5
@@ -132,9 +114,6 @@ try_bore() {
     for _ in $(seq 1 15); do
       kill -0 "$pid" 2>/dev/null || break
       addr="$(grep -Eo 'bore\.pub:[0-9]+' "$WORK/bore.log" 2>/dev/null | head -n1 || true)"
-      # Require the process still alive: bore's own connect-error line
-      # ("could not connect to bore.pub:7835") matches the address pattern,
-      # so a just-exited process must not count as success.
       if [ -n "$addr" ] && kill -0 "$pid" 2>/dev/null; then break; fi
       addr=""
       sleep 2
@@ -155,10 +134,6 @@ try_bore() {
   return 1
 }
 
-# Chained fallback: only when bore already failed over to tailscale
-# (BORE_FALLBACK_CHAIN=1) may a tailscale failure continue to ngrok, instead
-# of dying. A primary access=tailscale dispatch never sets the flag, so it
-# still fails closed rather than silently becoming public via ngrok.
 fallback_to_ngrok_or_exit() {
   local reason="$1"
   if [ "${BORE_FALLBACK_CHAIN:-}" = "1" ] && [ -n "${NGROK_AUTH_TOKEN:-}" ]; then
@@ -175,8 +150,6 @@ case "$MODE" in
   tailscale)
     [ -n "${TAILSCALE_AUTH_KEY:-}" ] || fallback_to_ngrok_or_exit "TAILSCALE_AUTH_KEY secret missing."
     if ! command -v tailscale >/dev/null 2>&1; then
-      # Pinned static tarball + SHA256 (no curl|sh). Bump deliberately -
-      # the weekly upstream drift check flags newer Tailscale releases.
       TAILSCALE_VERSION="1.106.6"
       TAILSCALE_SHA256="c5913f5e0ffe507759df6bdc318c6668b808dd798dd48ccdb085403c3b702eb7"
       log "Installing Tailscale $TAILSCALE_VERSION (pinned static tarball, SHA256 verified)..."
@@ -217,10 +190,6 @@ case "$MODE" in
     ;;
 
   bore)
-    # Retry bore a few times, then fall back instead of losing the whole
-    # session. Re-exec-ing with ACCESS=<fallback> reuses the existing
-    # tailscale/ngrok blocks above unchanged, and write_status then
-    # reports the mode actually used.
     if install_bore && try_bore; then
       :
     elif [ -n "${TAILSCALE_AUTH_KEY:-}" ]; then
@@ -244,9 +213,6 @@ case "$MODE" in
     [ -n "${NGROK_AUTH_TOKEN:-}" ] || { log "ERROR: NGROK_AUTH_TOKEN secret missing (needed for ngrok mode)."; exit 1; }
     BIN="$WORK/ngrok"
     if [ ! -x "$BIN" ]; then
-      # Current official ngrok channel (the old bNyj1mQardw channel now 404s).
-      # SHA256 is pinned for the current stable build and fails closed on
-      # mismatch - bump NGROK_SHA256 when ngrok ships a new stable build.
       NGROK_SHA256="cdbf5c546bab1fd53cfe7444e6e58784ea5247d489ee3c1f57da18c3dcf69836"
       curl -fsSL --retry 3 https://bin.equinox.io/c/bNyj1mQVY4c/ngrok-v3-stable-linux-amd64.tgz \
         -o "$WORK/ngrok.tgz"
