@@ -2,12 +2,29 @@
 <img width="100%" alt="Kaito-Machine" src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=12,20,35&height=220&section=header&text=Kaito-Machine&fontSize=70&fontColor=ffffff&animation=twinkling&fontAlignY=38&desc=Windows%20%7C%20macOS%20%7C%20Linux&descAlignY=58&descSize=19"/>
 </div>
 
-Run Windows 11 in Docker on a GitHub runner, then connect to it with RDP.
-Access is private by default (Tailscale). Public access is optional.
+<div align="center">
+<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&pause=1000&color=2F80ED&center=true&vCenter=true&width=600&lines=Windows+11+remote+machine;macOS+remote+machine;Private+by+default+-+Tailscale" alt="Windows 11 remote machine, macOS remote machine, Private by default - Tailscale"/>
+<br/>
+<img src="https://img.shields.io/badge/Windows-11-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="Windows 11"/>
+<img src="https://img.shields.io/badge/macOS-Remote-000000?style=for-the-badge&logo=apple&logoColor=white" alt="macOS"/>
+<img src="https://img.shields.io/badge/Linux-Dockur-FCC624?style=for-the-badge&logo=linux&logoColor=black" alt="Linux Dockur"/>
+<a href="LICENSE"><img src="https://img.shields.io/github/license/OGKaito-SE/Kaito-Machine?style=for-the-badge" alt="License"/></a>
+</div>
 
-Full guide: [docs/WINDOWS11-DOCKUR.md](docs/WINDOWS11-DOCKUR.md)
+Remote Windows 11 and macOS machines on GitHub runners.
+Windows runs in Docker and connects by RDP. macOS connects by SSH and Screen Sharing.
+Access is private by default (Tailscale). Public access is optional for Windows.
 
-## Quick start
+## Windows or macOS?
+
+| | Windows | macOS |
+|---|---|---|
+| Runs on | Linux runner, in Docker | macOS runner, Apple hardware |
+| Connect with | RDP | SSH, Screen Sharing |
+| Default user | `kaito` | `runner` |
+| Guide | [Windows guide](docs/WINDOWS11-DOCKUR.md) | [macOS guide](docs/MACOS.md) |
+
+## Quick start (Windows)
 
 1. Copy this repo and enable **Actions**.
 2. Add these secrets in **Settings → Secrets and variables → Actions**:
@@ -52,18 +69,15 @@ All options: see [docs/WINDOWS11-DOCKUR.md](docs/WINDOWS11-DOCKUR.md).
 - **Warning:** a snapshot is a full Windows disk. Capture only in a
   **private** repo. Never share the snapshot files.
 
-## macOS (optional)
-
-Run **Kaito - macOS** for a remote Mac by SSH/VNC over Tailscale.
-Secrets needed: `MAC_PASSWORD`, `AUTHORIZED_KEYS`, `TAILSCALE_AUTHKEY`.
-Guide: [docs/MACOS.md](docs/MACOS.md)
-
 ## Files
 
-- `.github/workflows/kaito-dockur.yml` — the run workflow (schema 10)
-- `scripts/linux/` — setup, access, snapshot, and session scripts
+- `.github/workflows/kaito-dockur.yml` — Windows run workflow (schema 10)
+- `.github/workflows/kaito-macos.yml` — macOS run workflow
+- `scripts/linux/` — Windows setup, access, snapshot, and session scripts
+- `scripts/macos/` — macOS setup, access, and session scripts
 - `oem/` — files installed inside Windows at setup
 - `tools/check-tunnel.py` — checks if a public address answers
+- `docs/` — Windows and macOS guides
 
 ## Good to know
 
