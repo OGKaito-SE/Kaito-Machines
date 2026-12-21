@@ -12,96 +12,71 @@
 <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=for-the-badge" alt="License MIT"/></a>
 </div>
 
-Remote Windows, Linux, and macOS machines on GitHub runners. Windows runs in Docker and connects by RDP. Linux offers six XFCE distro containers and connects by RDP over Tailscale. macOS connects by SSH and Screen Sharing.
+Kaito-Machine starts temporary Windows, Linux XFCE, and macOS sessions on GitHub-hosted runners.
 
-## Available machines
+## Choose a machine
 
-| | Windows | Linux XFCE | macOS |
+| Machine | Options | Connection | Guide |
 |---|---|---|---|
-| Choices | Windows 11 Pro, Windows 11 Enterprise, Windows 11 LTSC, Windows 10 Pro, Windows 10 Enterprise, Windows 10 LTSC, Windows 2022, Windows 2025 | Ubuntu 22.04, Ubuntu 24.04, Ubuntu 26.04, Debian 13, Kali Linux, Fedora | GitHub macOS runner |
-| Runs on | Linux runner, in Docker | GitHub `ubuntu-24.04` runner, distro in Docker | macOS runner, Apple hardware |
-| Connect with | RDP | RDP over Tailscale | SSH, Screen Sharing |
-| Default user | `kaito` | `runner` | `runner` |
-| Guide | [Windows guide](docs/WINDOWS.MD) | [Linux desktop guide](docs/LINUX.md) | [macOS guide](docs/MACOS.md) |
+| Windows | Windows 11 Pro, LTSC, Enterprise; Windows 10 Pro, LTSC, Enterprise; Windows Server 2022 or 2025 | RDP | [Windows guide](docs/WINDOWS.MD) |
+| Linux XFCE | Ubuntu 22.04, 24.04, 26.04; Debian 13; Kali Linux; Fedora | RDP over Tailscale | [Linux guide](docs/LINUX.md) |
+| macOS | GitHub-hosted Mac runner | SSH or Screen Sharing | [macOS guide](docs/MACOS.md) |
 
-## Quick start (Linux desktop)
+## Quick start
 
-1. Copy this repo and enable **Actions**.
-2. Add these repository secrets in **Settings -> Secrets and variables -> Actions**:
-   - `LINUX_PASSWORD` - strong password, at least 12 characters; no colon or newline
-   - `TAILSCALE_AUTH_KEY` - a reusable, ephemeral auth key with a tag identity; existing keys work only if they meet these requirements
-3. If device approval is enabled, pre-approve the key's tag. Ensure its Tailscale policy permits your devices to connect to TCP 3389 on the runner.
-4. Go to **Actions -> Kaito - Linux -> Run workflow**, choose one of the six XFCE distributions, and choose a session length.
-5. Connect to the RDP address in the job summary from a device on the same tailnet. User: `runner`; password: your `LINUX_PASSWORD` secret.
+1. Copy or fork this repository and enable **Actions**.
+2. Add the secrets for your machine. Use the [Secrets Setup guide](docs/SECRETS.md).
+3. Run the matching workflow from **Actions**.
 
-RDP is blocked on non-Tailscale interfaces. The desktop runs in a temporary distro container on a GitHub Ubuntu runner; its files are deleted when the workflow ends. The container shares host networking so the Tailscale interface and host firewall protect RDP; this is not a network-isolation boundary. A session can last up to 330 minutes from job start, setup included.
+### Linux XFCE
 
-## Quick start (Windows)
+Add `LINUX_PASSWORD` and `TAILSCALE_AUTH_KEY`. The password must have 12 or more characters, with no colon or newline. Run **Kaito - Linux**, choose a distribution and session length, then connect to the RDP address in the job summary. Use user `runner`. Allow TCP 3389 in your Tailscale policy.
 
-1. Copy this repo and enable **Actions**.
-2. Add these secrets in **Settings -> Secrets and variables -> Actions**:
-   - `RDP_PASSWORD` - required, at least 8 characters
-   - `TAILSCALE_AUTH_KEY` - for the default private mode
-   - `NGROK_AUTH_TOKEN` - only for `access=ngrok`
-   - Optional: `SNAPSHOT_KEY`, `WINDOWS_PRODUCT_KEY`
-3. Go to **Actions -> Kaito - Windows -> Run workflow** and start it.
-4. Wait for setup to finish. First boot takes about 30-90 minutes.
-5. Connect with RDP. User name: `kaito`. Password: your `RDP_PASSWORD` secret.
+### Windows
 
-See the [Secrets setup guide](docs/SECRETS.md) for repository setup steps and the complete list of required and optional credentials.
+Add `RDP_PASSWORD` and the token for your access mode. Run **Kaito - Windows** and select a Windows version. Connect with user `kaito` and the password in `RDP_PASSWORD`. First setup usually takes 30-90 minutes.
 
-Keep the password and keys private. Use a separate GitHub account for this,
-not your main work account. One run lasts at most 360 minutes, setup included.
+### macOS
+
+Add `MAC_PASSWORD` and `TAILSCALE_AUTH_KEY`. `AUTHORIZED_KEYS` is optional. Run **Kaito - macOS**, then connect using the details in the job output. SSH is available; Screen Sharing is experimental.
 
 ## Windows access modes
 
-| Mode | Secret needed | Who can connect |
+| Mode | Secret | Who can connect |
 |---|---|---|
-| `tailscale` (default) | `TAILSCALE_AUTH_KEY` | Only devices on your tailnet |
-| `bore` | none | Anyone who knows the address |
-| `ngrok` | `NGROK_AUTH_TOKEN` | Anyone who knows the address |
+| `tailscale` | `TAILSCALE_AUTH_KEY` | Devices on your tailnet |
+| `bore` | None | Anyone with the address |
+| `ngrok` | `NGROK_AUTH_TOKEN` | Anyone with the address |
 
-For Windows `tailscale`, join the same tailnet on your phone/PC and allow TCP 3389
-in the tailnet ACL. `bore` and `ngrok` are public - use a strong password.
+Bore and Ngrok provide public addresses. Use a strong RDP password. See the [Windows guide](docs/WINDOWS.MD) for all options.
 
-## Windows options
+## Windows options and snapshots
 
-- `win11_version` - Windows 11 Pro (default), Windows 11 LTSC, Windows 11 Enterprise, Windows 10 Pro, Windows 10 LTSC, Windows 10 Enterprise, Windows 2022, or Windows 2025
-- `dockur_ram`, `dockur_cores`, `dockur_disk` - defaults `8G`, `4`, `64G`
-- `dev_tools=basic` - installs Git, Python, Node.js, and VS Code in Windows
-- `custom_wallpaper=yes` - use `oem/wallpaper.jpg` (replace it with your own image)
-- `auto_extend=yes` - start the next session when it ends
+Choose a Windows edition, RAM, CPU cores, disk size, wallpaper, and optional development tools when starting a run. `auto_extend=yes` starts the next session when the current one ends.
 
-All Windows options: see [docs/WINDOWS.MD](docs/WINDOWS.MD).
+To keep a Windows disk, enable snapshot capture and use a private repository. Later runs can restore the newest snapshot. The Windows user and password stay as they were when the snapshot was captured. See the [Windows guide](docs/WINDOWS.MD) for capture and restore steps.
 
-## Windows snapshot (skip the long install)
+## Limits and data
 
-- Capture once with `dockur_capture_snapshot=yes` and a short session.
-  The disk is saved as encrypted release files.
-- Later runs use the newest snapshot automatically (`dockur_snapshot=auto`).
-- The guest password stays the one used at capture time.
-- **Warning:** a snapshot is a full Windows disk. Capture only in a
-  **private** repo. Never share the snapshot files.
+- Linux and macOS runners are temporary. Save files before the workflow ends.
+- Windows snapshots keep the guest disk, including files and saved logins. Store them only in a private repository.
+- Linux RDP is blocked outside Tailscale. Its container shares host networking and is not a network-isolation boundary.
+- Follow GitHub's Actions rules. Misuse can lead to account suspension.
 
-## Files
+## Documentation
 
-- `.github/workflows/kaito-windows.yml` - Windows run workflow (schema 10)
-- `.github/workflows/kaito-linux.yml` - six-choice Linux XFCE workflow
-- `.github/workflows/kaito-macos.yml` - macOS run workflow
-- `scripts/linux/` - Windows setup, access, snapshot, Linux desktop, and session scripts
-- `scripts/macos/` - macOS setup, access, and session scripts
-- `oem/` - files installed inside Windows at setup
-- `tools/check-tunnel.py` - checks if a public address answers
-- [Secrets setup guide](docs/SECRETS.md) - all required, optional, and mode-specific credentials
-- `docs/` - Windows, Linux, and macOS guides
+- [Documentation index](docs/README.md)
+- [Secrets Setup](docs/SECRETS.md)
+- [Windows guide](docs/WINDOWS.MD)
+- [Linux XFCE guide](docs/LINUX.md)
+- [macOS guide](docs/MACOS.md)
+- [Architecture diagrams](docs/ARCHITECTURE.md)
 
-## Good to know
+## Main workflows
 
-- The Windows and Linux passwords are never printed in workflow logs.
-- Linux and macOS sessions use temporary hosted runners; save files before those jobs end. Windows guest persistence is available through the snapshot feature above.
-- If setup fails, check the log of the failed step in the Actions run.
-- Script syntax is checked by the validation workflows.
-- GitHub can suspend accounts that misuse runners. Follow GitHub's rules.
+- `.github/workflows/kaito-windows.yml` - Windows
+- `.github/workflows/kaito-linux.yml` - Linux XFCE
+- `.github/workflows/kaito-macos.yml` - macOS
 
 <div align="center">
 <img width="100%" alt="Kaito-Machine" src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=12,20,35&height=140&section=footer&text=Kaito-Machine&fontSize=42&fontColor=ffffff&animation=twinkling&fontAlignY=60"/>

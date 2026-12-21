@@ -1,69 +1,62 @@
-# macOS Guide
+# macOS guide
 
-Run a remote Mac by SSH and Screen Sharing (VNC) over Tailscale.
-Two ways: a GitHub macOS runner (max 6 hours, wiped after), or a Mac you own.
+Run a remote Mac on GitHub-hosted Apple hardware. Connect over Tailscale with SSH or Screen Sharing. GitHub runners are temporary and the session lasts at most six hours.
 
-License: MIT. See [LICENSE](../LICENSE).
+## Start a GitHub Actions session
 
-## GitHub Actions way
+1. Add `MAC_PASSWORD` and `TAILSCALE_AUTH_KEY` in **Settings -> Secrets and variables -> Actions**. See [Secrets Setup](SECRETS.md).
+2. `MAC_PASSWORD` must have at least 8 characters. `AUTHORIZED_KEYS` is optional. Add SSH public keys only, never a private key.
+3. Open **Actions -> Kaito - macOS -> Run workflow** and start the session.
+4. Connect with SSH using the details in the job output. Screen Sharing is experimental.
 
-1. Add the required repository secrets: `MAC_PASSWORD` (at least 8 characters) and `TAILSCALE_AUTH_KEY`.
-   `AUTHORIZED_KEYS` is optional; if set, use one or more SSH public-key lines, never a private key.
-   See [Repository Secrets Setup](SECRETS.md) for instructions and details about all workflows' secrets.
-2. Run **Kaito - macOS** from the Actions tab.
-3. Connect with SSH (always works) or Screen Sharing (experimental).
+## Install on your own Mac
 
-## Own Mac way
+Run the help command to see the options:
 
 ```bash
 sudo bash scripts/macos/install-macos.sh --help
 ```
 
-The help text shows all options. The password is asked on the Mac,
-never put it in the command line.
+The installer asks for the password on the Mac. Do not put it in the command line.
 
-## Options
+## Workflow options
 
 | Input | Default | Meaning |
 |---|---|---|
-| `macos` | `macos-latest` | Runner: `macos-latest`, `macos-26`, `macos-15`, `macos-26-intel` |
-| `boost` | `max` | Storage Booster: `off`, `safe`, `deep`, `max` |
-| `boost_max_minutes` | `20` | Booster time limit. `0` means no limit |
-| `keep` | `chrome,xcode` | Apps the Booster must keep in `max` mode |
-| `tune` | `off` | Performance tuning: `off`, `light`, `max` |
-| `desktop` | `true` | Turn on Screen Sharing (VNC) |
-| `vnc_legacy` | `false` | Set a short VNC password for other VNC apps |
-| `duration` | `330` | Session length in minutes (5-345) |
+| `macos` | `macos-latest` | Runner: `macos-latest`, `macos-26`, `macos-15`, or `macos-26-intel` |
+| `boost` | `max` | Storage cleanup: `off`, `safe`, `deep`, or `max` |
+| `boost_max_minutes` | `20` | Maximum booster runtime. `0` means unlimited |
+| `keep` | `chrome,xcode` | Apps to keep in `max` mode |
+| `tune` | `off` | Performance tuning: `off`, `light`, or `max` |
+| `desktop` | `true` | Enable Screen Sharing (VNC) |
+| `vnc_legacy` | `false` | Use the first 8 characters of `MAC_PASSWORD` as the legacy VNC password |
+| `duration` | `330` | Session length in minutes, from 5 to 345 |
 | `idle_timeout` | `30` | Stop after this many idle minutes. `0` means never |
-| `username` | `runner` | Login user. Other names are created |
-| `tailscale_hostname` | empty | Tailnet name. Empty means `kaito-mac-<run id>` |
-| `packages` | empty | Extra Homebrew packages, comma separated |
-| `save_files` | `false` | Upload Desktop and Documents at session end |
+| `username` | `runner` | Login user. Other valid names are created |
+| `tailscale_hostname` | empty | Tailnet name. Empty uses `kaito-mac-<run id>` |
+| `packages` | empty | Extra Homebrew packages, separated by commas |
+| `save_files` | `false` | Upload Desktop and Documents when the session ends |
 | `language` | `en` | Log language: `en` or `id` |
 
-## Limits
+## Limits and security
 
-- A GitHub run lasts at most 6 hours. All data is wiped after.
-- SSH is reliable. Screen Sharing can show a black screen on some setups.
-- Screen Sharing is opened only for the session user, and the macOS
-  firewall is left as-is. Reserved/system user names are refused, and
-  existing accounts below uid 500 are never password-reset.
-- Account creation can briefly show the password in the runner's process
-  list. Some macOS tools only accept it as an argument.
-- GitHub's rules are for building software. Remote use can get an account
-  suspended. Use a private repo you can afford to lose, or install on
-  a Mac you own.
-- This is not a VPS and macOS cannot run in Docker on a normal server.
+- All runner data is removed after the job ends.
+- SSH is reliable. Screen Sharing may show a black screen on some setups.
+- Screen Sharing uses the session user. The macOS firewall is left unchanged.
+- Reserved system names are refused. Accounts below UID 500 are not password-reset.
+- Account creation can briefly show the password in the runner's process list.
+- GitHub Actions is intended for software development. Remote use can lead to account suspension.
+- This is not a VPS. macOS cannot run in Docker on a normal server.
 
-## Files
+## Source files
 
-- `.github/workflows/kaito-macos.yml` - the macOS run workflow
-- `.github/workflows/kaito-macos-ci.yml` - script checks (ShellCheck, bash 3.2)
-- `scripts/macos/setup-access.sh` - user, SSH, Screen Sharing
+- `.github/workflows/kaito-macos.yml` - macOS session workflow
+- `.github/workflows/kaito-macos-ci.yml` - ShellCheck and Bash checks
+- `scripts/macos/setup-access.sh` - user, SSH, and Screen Sharing setup
 - `scripts/macos/tunnel-tailscale.sh` - private Tailscale access
-- `scripts/macos/booster.sh` - frees disk space
+- `scripts/macos/booster.sh` - storage cleanup
 - `scripts/macos/tune.sh` - performance settings
-- `scripts/macos/keepalive.sh` - keeps the session open
-- `scripts/macos/diagnose.sh`, `show-connection.sh`, `cleanup.sh` - checks and finish
-- `scripts/macos/install-macos.sh` - install on a Mac you own
-- `scripts/macos/install-packages.sh` - extra Homebrew packages
+- `scripts/macos/keepalive.sh` - session timers
+- `scripts/macos/diagnose.sh`, `show-connection.sh`, `cleanup.sh` - status and cleanup
+- `scripts/macos/install-macos.sh` - setup on a Mac you own
+- `scripts/macos/install-packages.sh` - Homebrew packages
