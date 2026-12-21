@@ -7,10 +7,9 @@ License: MIT. See [LICENSE](../LICENSE).
 
 ## GitHub Actions way
 
-1. Add these secrets:
-   - `MAC_PASSWORD` — password for the Mac user
-   - `AUTHORIZED_KEYS` — your SSH public keys
-   - `TAILSCALE_AUTH_KEY` — your Tailscale auth key
+1. Add the required repository secrets: `MAC_PASSWORD` (at least 8 characters) and `TAILSCALE_AUTH_KEY`.
+   `AUTHORIZED_KEYS` is optional; if set, use one or more SSH public-key lines, never a private key.
+   See [Repository Secrets Setup](SECRETS.md) for instructions and details about all workflows' secrets.
 2. Run **Kaito - macOS** from the Actions tab.
 3. Connect with SSH (always works) or Screen Sharing (experimental).
 

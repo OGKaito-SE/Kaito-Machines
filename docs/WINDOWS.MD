@@ -35,6 +35,8 @@ The edition labels map to Dockur's documented `VERSION` identifiers internally.
 
 ## Secrets
 
+See [Repository Secrets Setup](SECRETS.md) for GitHub setup steps and the complete cross-platform credential list. `RDP_PASSWORD` is required in every Windows access mode.
+
 | Mode | Extra secret | Access |
 |---|---|---|
 | `tailscale` | `TAILSCALE_AUTH_KEY` | Private, tailnet only |

@@ -4,6 +4,8 @@ Run an ephemeral XFCE desktop in a distro-specific container on a GitHub-hosted 
 
 ## Setup
 
+See [Repository Secrets Setup](SECRETS.md) for how to add these credentials and for the complete cross-platform secret list.
+
 1. In the repository, open **Settings -> Secrets and variables -> Actions** and add:
    - `LINUX_PASSWORD` — a strong password of at least 12 characters. It must not contain a colon or newline.
    - `TAILSCALE_AUTH_KEY` — a reusable, ephemeral Tailscale auth key with a tag identity. An existing key can be reused only if it meets these requirements.

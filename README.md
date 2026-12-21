@@ -48,6 +48,8 @@ RDP is blocked on non-Tailscale interfaces. The desktop runs in a temporary dist
 4. Wait for setup to finish. First boot takes about 30–90 minutes.
 5. Connect with RDP. User name: `kaito`. Password: your `RDP_PASSWORD` secret.
 
+See the [Secrets setup guide](docs/SECRETS.md) for repository setup steps and the complete list of required and optional credentials.
+
 Keep the password and keys private. Use a separate GitHub account for this,
 not your main work account. One run lasts at most 360 minutes, setup included.
 
@@ -90,6 +92,7 @@ All Windows options: see [docs/WINDOWS.MD](docs/WINDOWS.MD).
 - `scripts/macos/` — macOS setup, access, and session scripts
 - `oem/` — files installed inside Windows at setup
 - `tools/check-tunnel.py` — checks if a public address answers
+- [Secrets setup guide](docs/SECRETS.md) — all required, optional, and mode-specific credentials
 - `docs/` — Windows, Linux, and macOS guides
 
 ## Good to know
