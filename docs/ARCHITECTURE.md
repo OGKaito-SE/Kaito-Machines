@@ -1,6 +1,6 @@
 # Kaito-Machine Architecture
 
-## Windows 11 (Dockur on Linux runner)
+## Windows (Dockur on Linux runner)
 
 ```mermaid
 flowchart TD
