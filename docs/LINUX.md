@@ -7,8 +7,8 @@ Run an ephemeral XFCE desktop in a distro-specific container on a GitHub-hosted 
 See [Repository Secrets Setup](SECRETS.md) for how to add these credentials and for the complete cross-platform secret list.
 
 1. In the repository, open **Settings -> Secrets and variables -> Actions** and add:
-   - `LINUX_PASSWORD` — a strong password of at least 12 characters. It must not contain a colon or newline.
-   - `TAILSCALE_AUTH_KEY` — a reusable, ephemeral Tailscale auth key with a tag identity. An existing key can be reused only if it meets these requirements.
+   - `LINUX_PASSWORD` - a strong password of at least 12 characters. It must not contain a colon or newline.
+   - `TAILSCALE_AUTH_KEY` - a reusable, ephemeral Tailscale auth key with a tag identity. An existing key can be reused only if it meets these requirements.
 2. If device approval is enabled, pre-approve the key's tag. Ensure the tag's access policy permits your devices to connect to TCP port 3389 on the runner.
 3. In **Actions**, choose **Kaito - Linux** -> **Run workflow**. Select a distribution and a session length from 5 to 330 minutes.
 4. Once setup completes, copy the RDP address from the job log or summary. Connect from a device on the same tailnet.
@@ -37,11 +37,11 @@ Kali's `latest` rolling image changes as Kali publishes updates. The selected co
 
 ## Implementation files
 
-- `.github/workflows/kaito-linux.yml` — manual distro selector and session workflow
-- `scripts/linux/linux-distro-map.sh` — supported labels, image tags, and package families
-- `scripts/linux/preflight-linux-desktop.sh` — distro, secret, user, and duration checks
-- `scripts/linux/setup-linux-desktop.sh` — host firewall and selected distro container provisioning
-- `scripts/linux/start-linux-desktop.sh` — Tailscale firewall rules, xrdp startup, and readiness check
-- `scripts/linux/show-linux-connection.sh` — private RDP connection details
-- `scripts/linux/keepalive-linux.sh` — duration limit and container health checks
-- `scripts/linux/cleanup-linux-desktop.sh` — removal of the temporary container
+- `.github/workflows/kaito-linux.yml` - manual distro selector and session workflow
+- `scripts/linux/linux-distro-map.sh` - supported labels, image tags, and package families
+- `scripts/linux/preflight-linux-desktop.sh` - distro, secret, user, and duration checks
+- `scripts/linux/setup-linux-desktop.sh` - host firewall and selected distro container provisioning
+- `scripts/linux/start-linux-desktop.sh` - Tailscale firewall rules, xrdp startup, and readiness check
+- `scripts/linux/show-linux-connection.sh` - private RDP connection details
+- `scripts/linux/keepalive-linux.sh` - duration limit and container health checks
+- `scripts/linux/cleanup-linux-desktop.sh` - removal of the temporary container

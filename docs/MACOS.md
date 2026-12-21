@@ -33,7 +33,7 @@ never put it in the command line.
 | `tune` | `off` | Performance tuning: `off`, `light`, `max` |
 | `desktop` | `true` | Turn on Screen Sharing (VNC) |
 | `vnc_legacy` | `false` | Set a short VNC password for other VNC apps |
-| `duration` | `330` | Session length in minutes (5–345) |
+| `duration` | `330` | Session length in minutes (5-345) |
 | `idle_timeout` | `30` | Stop after this many idle minutes. `0` means never |
 | `username` | `runner` | Login user. Other names are created |
 | `tailscale_hostname` | empty | Tailnet name. Empty means `kaito-mac-<run id>` |
@@ -57,13 +57,13 @@ never put it in the command line.
 
 ## Files
 
-- `.github/workflows/kaito-macos.yml` — the macOS run workflow
-- `.github/workflows/kaito-macos-ci.yml` — script checks (ShellCheck, bash 3.2)
-- `scripts/macos/setup-access.sh` — user, SSH, Screen Sharing
-- `scripts/macos/tunnel-tailscale.sh` — private Tailscale access
-- `scripts/macos/booster.sh` — frees disk space
-- `scripts/macos/tune.sh` — performance settings
-- `scripts/macos/keepalive.sh` — keeps the session open
-- `scripts/macos/diagnose.sh`, `show-connection.sh`, `cleanup.sh` — checks and finish
-- `scripts/macos/install-macos.sh` — install on a Mac you own
-- `scripts/macos/install-packages.sh` — extra Homebrew packages
+- `.github/workflows/kaito-macos.yml` - the macOS run workflow
+- `.github/workflows/kaito-macos-ci.yml` - script checks (ShellCheck, bash 3.2)
+- `scripts/macos/setup-access.sh` - user, SSH, Screen Sharing
+- `scripts/macos/tunnel-tailscale.sh` - private Tailscale access
+- `scripts/macos/booster.sh` - frees disk space
+- `scripts/macos/tune.sh` - performance settings
+- `scripts/macos/keepalive.sh` - keeps the session open
+- `scripts/macos/diagnose.sh`, `show-connection.sh`, `cleanup.sh` - checks and finish
+- `scripts/macos/install-macos.sh` - install on a Mac you own
+- `scripts/macos/install-packages.sh` - extra Homebrew packages

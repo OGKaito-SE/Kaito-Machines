@@ -45,9 +45,9 @@ See [Repository Secrets Setup](SECRETS.md) for GitHub setup steps and the comple
 
 Optional in all modes:
 
-- `SNAPSHOT_KEY` (8+ characters) — encrypts new snapshots. If it is not set,
+- `SNAPSHOT_KEY` (8+ characters) - encrypts new snapshots. If it is not set,
   the `RDP_PASSWORD` from capture time is used instead.
-- `WINDOWS_PRODUCT_KEY` — your own key. Needed to activate Windows 11 Pro.
+- `WINDOWS_PRODUCT_KEY` - your own key. Needed to activate Windows 11 Pro.
 
 If a needed secret is missing, the run stops early with a clear error.
 
@@ -84,7 +84,7 @@ skips that. It boots a disk saved from an earlier run.
 ## Setup notes
 
 - **First boot:** downloads the Windows ISO (about 7.9 GB for Windows 11 Pro)
-  and installs Windows. Expect 30–90 minutes. Setup waits for a real RDP
+  and installs Windows. Expect 30-90 minutes. Setup waits for a real RDP
   reply before it shows the address. Max times: setup step 240 minutes,
   full job 360 minutes.
 - **Wallpaper:** on fresh installs, `oem/` is copied into Windows and
@@ -110,18 +110,18 @@ skips that. It boots a disk saved from an earlier run.
 
 ## Files
 
-- `scripts/linux/preflight-check.sh` — checks secrets before setup starts
-- `scripts/linux/setup-win11-dockur.sh` — starts Windows and waits for RDP
-- `scripts/linux/setup-access.sh` — sets up Tailscale, Bore, or Ngrok
-- `scripts/linux/keepalive.sh` — keeps the session open
-- `scripts/linux/restore-snapshot.sh` — downloads and opens a snapshot
-- `scripts/linux/capture-snapshot.sh` — saves the disk as a snapshot
-- `scripts/linux/prune-snapshots.sh` — deletes old snapshots
-- `scripts/linux/publish-status.sh` — saves session status to the `status` branch
-- `scripts/linux/cleanup-actions.sh` — deletes old workflow runs
-- `scripts/linux/check-upstream-pins.sh` — weekly check for changed downloads
-- `oem/` — wallpaper and setup files used inside Windows
-- `tools/check-tunnel.py` — checks if a public address answers
+- `scripts/linux/preflight-check.sh` - checks secrets before setup starts
+- `scripts/linux/setup-win11-dockur.sh` - starts Windows and waits for RDP
+- `scripts/linux/setup-access.sh` - sets up Tailscale, Bore, or Ngrok
+- `scripts/linux/keepalive.sh` - keeps the session open
+- `scripts/linux/restore-snapshot.sh` - downloads and opens a snapshot
+- `scripts/linux/capture-snapshot.sh` - saves the disk as a snapshot
+- `scripts/linux/prune-snapshots.sh` - deletes old snapshots
+- `scripts/linux/publish-status.sh` - saves session status to the `status` branch
+- `scripts/linux/cleanup-actions.sh` - deletes old workflow runs
+- `scripts/linux/check-upstream-pins.sh` - weekly check for changed downloads
+- `oem/` - wallpaper and setup files used inside Windows
+- `tools/check-tunnel.py` - checks if a public address answers
 
 Check script syntax any time with the **Validate Dockur Linux scripts**
 workflow (`validate-windows.yml`).

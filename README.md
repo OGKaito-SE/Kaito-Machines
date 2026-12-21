@@ -28,8 +28,8 @@ Remote Windows, Linux, and macOS machines on GitHub runners. Windows runs in Doc
 
 1. Copy this repo and enable **Actions**.
 2. Add these repository secrets in **Settings -> Secrets and variables -> Actions**:
-   - `LINUX_PASSWORD` — strong password, at least 12 characters; no colon or newline
-   - `TAILSCALE_AUTH_KEY` — a reusable, ephemeral auth key with a tag identity; existing keys work only if they meet these requirements
+   - `LINUX_PASSWORD` - strong password, at least 12 characters; no colon or newline
+   - `TAILSCALE_AUTH_KEY` - a reusable, ephemeral auth key with a tag identity; existing keys work only if they meet these requirements
 3. If device approval is enabled, pre-approve the key's tag. Ensure its Tailscale policy permits your devices to connect to TCP 3389 on the runner.
 4. Go to **Actions -> Kaito - Linux -> Run workflow**, choose one of the six XFCE distributions, and choose a session length.
 5. Connect to the RDP address in the job summary from a device on the same tailnet. User: `runner`; password: your `LINUX_PASSWORD` secret.
@@ -40,12 +40,12 @@ RDP is blocked on non-Tailscale interfaces. The desktop runs in a temporary dist
 
 1. Copy this repo and enable **Actions**.
 2. Add these secrets in **Settings -> Secrets and variables -> Actions**:
-   - `RDP_PASSWORD` — required, at least 8 characters
-   - `TAILSCALE_AUTH_KEY` — for the default private mode
-   - `NGROK_AUTH_TOKEN` — only for `access=ngrok`
+   - `RDP_PASSWORD` - required, at least 8 characters
+   - `TAILSCALE_AUTH_KEY` - for the default private mode
+   - `NGROK_AUTH_TOKEN` - only for `access=ngrok`
    - Optional: `SNAPSHOT_KEY`, `WINDOWS_PRODUCT_KEY`
 3. Go to **Actions -> Kaito - Windows -> Run workflow** and start it.
-4. Wait for setup to finish. First boot takes about 30–90 minutes.
+4. Wait for setup to finish. First boot takes about 30-90 minutes.
 5. Connect with RDP. User name: `kaito`. Password: your `RDP_PASSWORD` secret.
 
 See the [Secrets setup guide](docs/SECRETS.md) for repository setup steps and the complete list of required and optional credentials.
@@ -62,15 +62,15 @@ not your main work account. One run lasts at most 360 minutes, setup included.
 | `ngrok` | `NGROK_AUTH_TOKEN` | Anyone who knows the address |
 
 For Windows `tailscale`, join the same tailnet on your phone/PC and allow TCP 3389
-in the tailnet ACL. `bore` and `ngrok` are public — use a strong password.
+in the tailnet ACL. `bore` and `ngrok` are public - use a strong password.
 
 ## Windows options
 
-- `win11_version` — Windows 11 Pro (default), Windows 11 LTSC, Windows 11 Enterprise, Windows 10 Pro, Windows 10 LTSC, Windows 10 Enterprise, Windows 2022, or Windows 2025
-- `dockur_ram`, `dockur_cores`, `dockur_disk` — defaults `8G`, `4`, `64G`
-- `dev_tools=basic` — installs Git, Python, Node.js, and VS Code in Windows
-- `custom_wallpaper=yes` — use `oem/wallpaper.jpg` (replace it with your own image)
-- `auto_extend=yes` — start the next session when it ends
+- `win11_version` - Windows 11 Pro (default), Windows 11 LTSC, Windows 11 Enterprise, Windows 10 Pro, Windows 10 LTSC, Windows 10 Enterprise, Windows 2022, or Windows 2025
+- `dockur_ram`, `dockur_cores`, `dockur_disk` - defaults `8G`, `4`, `64G`
+- `dev_tools=basic` - installs Git, Python, Node.js, and VS Code in Windows
+- `custom_wallpaper=yes` - use `oem/wallpaper.jpg` (replace it with your own image)
+- `auto_extend=yes` - start the next session when it ends
 
 All Windows options: see [docs/WINDOWS.MD](docs/WINDOWS.MD).
 
@@ -85,15 +85,15 @@ All Windows options: see [docs/WINDOWS.MD](docs/WINDOWS.MD).
 
 ## Files
 
-- `.github/workflows/kaito-windows.yml` — Windows run workflow (schema 10)
-- `.github/workflows/kaito-linux.yml` — six-choice Linux XFCE workflow
-- `.github/workflows/kaito-macos.yml` — macOS run workflow
-- `scripts/linux/` — Windows setup, access, snapshot, Linux desktop, and session scripts
-- `scripts/macos/` — macOS setup, access, and session scripts
-- `oem/` — files installed inside Windows at setup
-- `tools/check-tunnel.py` — checks if a public address answers
-- [Secrets setup guide](docs/SECRETS.md) — all required, optional, and mode-specific credentials
-- `docs/` — Windows, Linux, and macOS guides
+- `.github/workflows/kaito-windows.yml` - Windows run workflow (schema 10)
+- `.github/workflows/kaito-linux.yml` - six-choice Linux XFCE workflow
+- `.github/workflows/kaito-macos.yml` - macOS run workflow
+- `scripts/linux/` - Windows setup, access, snapshot, Linux desktop, and session scripts
+- `scripts/macos/` - macOS setup, access, and session scripts
+- `oem/` - files installed inside Windows at setup
+- `tools/check-tunnel.py` - checks if a public address answers
+- [Secrets setup guide](docs/SECRETS.md) - all required, optional, and mode-specific credentials
+- `docs/` - Windows, Linux, and macOS guides
 
 ## Good to know
 
