@@ -1,10 +1,22 @@
-name: Kaito - Linux (Ubuntu)
+name: Kaito - Linux
 
-run-name: "Kaito Linux · Ubuntu 24.04 XFCE · ${{ inputs.duration_minutes }} min"
+run-name: "Kaito Linux · ${{ inputs.distribution }} · ${{ inputs.duration_minutes }} min"
 
 on:
   workflow_dispatch:
     inputs:
+      distribution:
+        description: "Linux desktop distribution"
+        type: choice
+        required: true
+        default: "Ubuntu 24.04 (XFCE)"
+        options:
+          - "Ubuntu 22.04 (XFCE)"
+          - "Ubuntu 24.04 (XFCE)"
+          - "Ubuntu 26.04 (XFCE)"
+          - "Debian 13 (XFCE)"
+          - "Kali Linux (XFCE)"
+          - "Fedora (XFCE)"
       duration_minutes:
         description: "Session length in minutes (5-330; counted from job start)"
         type: string
@@ -20,7 +32,7 @@ concurrency:
 
 jobs:
   remote:
-    name: Ubuntu 24.04 XFCE desktop
+    name: "${{ inputs.distribution }} desktop"
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     defaults:
@@ -35,37 +47,51 @@ jobs:
       - name: Record job start time
         run: echo "KAITO_LINUX_STARTED_AT=$(date +%s)" >> "$GITHUB_ENV"
 
-      - name: Install XFCE and configure RDP login
+      - name: Validate distro, secrets, and session duration
         env:
           DESKTOP_USER: runner
+          DURATION_MINUTES: ${{ inputs.duration_minutes }}
+          LINUX_DISTRO: ${{ inputs.distribution }}
           LINUX_PASSWORD: ${{ secrets.LINUX_PASSWORD }}
           TAILSCALE_AUTH_KEY: ${{ secrets.TAILSCALE_AUTH_KEY }}
-        run: bash scripts/linux/setup-ubuntu-desktop.sh
+        run: bash scripts/linux/preflight-linux-desktop.sh
+
+      - name: Provision the selected XFCE desktop container
+        env:
+          DESKTOP_USER: runner
+          KAITO_LINUX_CONTAINER: kaito-linux-desktop
+          LINUX_DISTRO: ${{ inputs.distribution }}
+          LINUX_PASSWORD: ${{ secrets.LINUX_PASSWORD }}
+          TAILSCALE_AUTH_KEY: ${{ secrets.TAILSCALE_AUTH_KEY }}
+        run: bash scripts/linux/setup-linux-desktop.sh
 
       - name: Join Tailscale
         uses: tailscale/github-action@v4
         with:
           authkey: ${{ secrets.TAILSCALE_AUTH_KEY }}
-          hostname: kaito-ubuntu-${{ github.run_id }}
+          hostname: kaito-linux-${{ github.run_id }}
           args: --accept-dns=false --accept-routes=false
 
       - name: Restrict RDP to Tailscale and start desktop
         env:
-          DESKTOP_USER: runner
-        run: bash scripts/linux/start-ubuntu-desktop.sh
+          KAITO_LINUX_CONTAINER: kaito-linux-desktop
+        run: bash scripts/linux/start-linux-desktop.sh
 
       - name: Show connection details
         env:
           DESKTOP_USER: runner
-        run: bash scripts/linux/show-ubuntu-connection.sh
+          LINUX_DISTRO: ${{ inputs.distribution }}
+        run: bash scripts/linux/show-linux-connection.sh
 
       - name: Keep session alive
         env:
           DURATION_MINUTES: ${{ inputs.duration_minutes }}
-        run: bash scripts/linux/keepalive-ubuntu.sh
+          KAITO_LINUX_CONTAINER: kaito-linux-desktop
+          LINUX_DISTRO: ${{ inputs.distribution }}
+        run: bash scripts/linux/keepalive-linux.sh
 
-      - name: Stop desktop and lock login
+      - name: Stop and remove desktop container
         if: always()
         env:
-          DESKTOP_USER: runner
-        run: bash scripts/linux/cleanup-ubuntu-desktop.sh
+          KAITO_LINUX_CONTAINER: kaito-linux-desktop
+        run: bash scripts/linux/cleanup-linux-desktop.sh

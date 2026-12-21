@@ -17,17 +17,20 @@ flowchart TD
     J --> K["publish-status.sh (active: false)<br/>+ cleanup-actions.sh"]
 ```
 
-## Ubuntu 24.04 XFCE (GitHub Ubuntu runner)
+## Linux XFCE distributions (GitHub Ubuntu runner)
 
 ```mermaid
 flowchart TD
-    A["workflow_dispatch (kaito-linux.yml)"] --> B["setup-ubuntu-desktop.sh<br/>Install XFCE/xrdp, set temporary password"]
-    B --> C["tailscale/github-action@v4<br/>Join private tailnet"]
-    C --> D["start-ubuntu-desktop.sh<br/>Filter RDP to tailscale0, start xrdp"]
-    D --> E["show-ubuntu-connection.sh<br/>Print private RDP address"]
-    E --> F["keepalive-ubuntu.sh<br/>Up to 330 min from job start"]
-    F --> G["cleanup-ubuntu-desktop.sh<br/>Stop xrdp, lock login"]
+    A["workflow_dispatch (six distro choices + duration)"] --> B["preflight-linux-desktop.sh<br/>Validate choice, secrets, and 5-330 min duration"]
+    B --> C["setup-linux-desktop.sh<br/>Add host RDP drop; pull selected distro image; install XFCE/xrdp"]
+    C --> D["tailscale/github-action@v4<br/>Join private tailnet"]
+    D --> E["start-linux-desktop.sh<br/>Allow loopback; retain non-Tailscale drop; start xrdp-sesman/xrdp"]
+    E --> F["show-linux-connection.sh<br/>Print private RDP address"]
+    F --> G["keepalive-linux.sh<br/>Check container and daemons; enforce 330 min max"]
+    G --> H["cleanup-linux-desktop.sh<br/>Remove ephemeral container"]
 ```
+
+The selected distro user space runs in a Docker container with host networking. This lets the host's `tailscale0` interface and IPv4/IPv6 INPUT rules govern TCP 3389, but it does not isolate the container's network from the runner.
 
 ## macOS (GitHub macOS runner)
 

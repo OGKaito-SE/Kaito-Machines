@@ -1,4 +1,4 @@
-name: Validate Dockur Linux scripts
+name: Validate repository workflows and shell scripts
 
 on:
   workflow_dispatch:
@@ -26,7 +26,7 @@ permissions:
 
 jobs:
   validate:
-    name: Bash syntax + ShellCheck (Dockur path)
+    name: Bash syntax, ShellCheck, workflow YAML, and Linux desktop tests
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -38,23 +38,32 @@ jobs:
       - name: Bash syntax check
         shell: bash
         run: |
-          bash -n scripts/linux/preflight-check.sh
-          bash -n scripts/linux/prune-snapshots.sh
-          bash -n scripts/linux/check-upstream-pins.sh
-          bash -n scripts/linux/setup-win11-dockur.sh
-          bash -n scripts/linux/setup-access.sh
-          bash -n scripts/linux/keepalive.sh
-          bash -n scripts/linux/restore-snapshot.sh
-          bash -n scripts/linux/capture-snapshot.sh
-          bash -n scripts/linux/cleanup-actions.sh
-          bash -n scripts/linux/publish-status.sh
-          bash -n scripts/linux/setup-ubuntu-desktop.sh
-          bash -n scripts/linux/start-ubuntu-desktop.sh
-          bash -n scripts/linux/show-ubuntu-connection.sh
-          bash -n scripts/linux/keepalive-ubuntu.sh
-          bash -n scripts/linux/cleanup-ubuntu-desktop.sh
-          for f in scripts/macos/*.sh; do bash -n "$f"; done
+          for f in scripts/linux/*.sh scripts/macos/*.sh; do bash -n "$f"; done
           echo "bash -n: OK"
+
+      - name: Install workflow YAML parser
+        shell: bash
+        run: python3 -m pip install --disable-pip-version-check --quiet --target "$RUNNER_TEMP/pyyaml" 'PyYAML>=6,<7'
+
+      - name: Workflow YAML syntax check
+        shell: bash
+        run: |
+          PYTHONPATH="$RUNNER_TEMP/pyyaml${PYTHONPATH:+:$PYTHONPATH}" python3 - <<'PY'
+          from pathlib import Path
+          import yaml
+
+          workflows = sorted(path for path in Path(".github/workflows").iterdir() if path.suffix in {".yml", ".yaml"})
+          for path in workflows:
+              yaml.compose(path.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
+              print(f"{path}: YAML syntax OK")
+          PY
+
+      - name: Linux desktop mapping, preflight, and firewall-order tests
+        shell: bash
+        run: |
+          bash scripts/linux/test-linux-distro-map.sh
+          bash scripts/linux/test-linux-preflight.sh
+          bash scripts/linux/test-linux-firewall-order.sh
 
       - name: Python syntax check
         shell: bash
